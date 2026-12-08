@@ -1,6 +1,6 @@
 # WorldCup Hub 2026
 
-> **Demo ao vivo:** [worldcup-hub-2026.vercel.app](https://worldcup-hub-2026.vercel.app) *(substitua pela URL exata do seu deploy na Vercel, se diferente)*
+> **Demo ao vivo:** [worldcup-hub-2026.vercel.app](https://worldcup-hub-2026.vercel.app) 
 
 Simulador **Full-Stack interativo** e **Hub de Inteligência Tática** (projeto independente, sem vínculo com a FIFA) para a **Copa do Mundo 2026**, com suporte completo ao formato de **48 seleções divididas em 12 grupos (A ao L)**, chaveamento eliminatório a partir dos 16-avos de final e dossiês pré-Copa das seleções (data de corte: **10 de junho de 2026**).
 
@@ -12,7 +12,7 @@ Simulador **Full-Stack interativo** e **Hub de Inteligência Tática** (projeto 
 | :---: | :---: | :---: |
 | ![Home](docs/screenshots/home.png) | ![Fase de Grupos](docs/screenshots/grupos.png) | ![Hub de Seleções](docs/screenshots/selecoes.png) |
 
-*(Salve os 3 prints em `docs/screenshots/` com os nomes `home.png`, `grupos.png` e `selecoes.png` para exibi-los automaticamente aqui.)*
+
 
 ---
 
