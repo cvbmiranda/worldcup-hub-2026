@@ -157,7 +157,12 @@ http://localhost:3000
 - [x] Árvore visual do mata-mata (*Knockout Tree*)
 - [x] Refatoração avançada de UI/UX (Dark Mode de alta densidade e responsividade no mata-mata)
 - [x] Configuração DevOps e infraestrutura para deploy em produção (Render/Vercel)
+- [x] **Núcleo de Inteligência Tática Individualizada por País**
+  - Mapeamento relacional de convocados (atletas, clubes, posições, capitães, estrelas e status físico)
+  - Módulo de Análise Híbrida (Mídia + IA) com retrospecto, pontos fortes, vulnerabilidades táticas, termômetro da imprensa e boletim médico
+  - Hub visual interativo de seleções com busca dinâmica, filtros por grupo e regeneração de análise por IA
 - [ ] Sistema de simulação automática da Copa baseado em estatísticas e fator sorte
+
 
 ---
 

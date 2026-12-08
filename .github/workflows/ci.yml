@@ -1,4 +1,4 @@
-name: CI
+name: CI Completa
 
 on:
   push:
@@ -7,12 +7,55 @@ on:
     branches: [ "main" ]
 
 jobs:
-  build:
-    runs-on: ubuntu-latest 
-
+  # ----------------------------------------
+  # 1. VERIFICAÇÃO DO FRONTEND
+  # ----------------------------------------
+  frontend-check:
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout do repositório
         uses: actions/checkout@v4
 
-      - name: Rodar um script de teste
-        run: echo "O GitHub Actions está funcionando perfeitamente!"
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20' # Usa a versão 20 do Node
+          
+      - name: Instalar dependências
+        working-directory: ./frontend
+        run: npm install
+        
+      - name: Tentar buildar o projeto (Garante que compila sem erros)
+        working-directory: ./frontend
+        run: npm run build --if-present
+
+      # Descomente a linha abaixo quando tiver testes configurados no frontend
+      # - name: Rodar testes do Frontend
+      #   working-directory: ./frontend
+      #   run: npm test
+
+  # ----------------------------------------
+  # 2. VERIFICAÇÃO DO BACKEND
+  # ----------------------------------------
+  backend-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11' # Altere para a versão do Python que está usando
+          
+      - name: Instalar dependências
+        working-directory: ./backend
+        run: |
+          python -m pip install --upgrade pip
+          # Descomente a linha abaixo se tiver um arquivo requirements.txt
+          # pip install -r requirements.txt
+          
+      # Descomente as linhas abaixo quando tiver testes no backend (ex: pytest)
+      # - name: Rodar testes do Backend
+      #   working-directory: ./backend
+      #   run: pytest
