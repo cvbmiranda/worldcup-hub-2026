@@ -39,7 +39,7 @@ Simulador **Full-Stack interativo** e **Hub de Inteligência Tática** (projeto 
 
 - **Hub de Seleções & Inteligência Tática (`/selecoes` e `/selecoes/[id]`)**
   - Base atualizada para a véspera da abertura (**10/06/2026**) com os 48 técnicos, Ranking FIFA pré-Copa, esquemas táticos, retrospecto, pontos fortes, vulnerabilidades, termômetro da imprensa e boletim médico.
-  - Lista de convocados verificados (incluindo os 26 convocados do Brasil sob Carlo Ancelotti e principais atletas das demais 47 seleções), busca por jogador/clube, filtro por setor e atualização do panorama tático.
+  - Base de **1.241 atletas reais verificados** distribuídos em arquivos JSON por grupo (`group_a.json` a `group_l.json`), cobrindo todos os 4 setores (`GK`, `DEF`, `MID`, `FWD`) nas **48 seleções** (com elencos de 26 convocados completos em 45 delas), busca por jogador/clube, filtro por setor e atualização do panorama tático.
 
 - **Infraestrutura Pronta para Produção (Render + Supabase + Vercel)**
   - Endpoint leve de healthcheck em `GET /api/health/` (HTTP 200 sem consulta ao banco).
