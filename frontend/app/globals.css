@@ -1,11 +1,29 @@
 @import "tailwindcss";
 
 @theme {
-  --color-fifa-green: #CFF900;
-  --color-fifa-purple: #7A00FF;
-  --color-fifa-blue: #00F0FF;
-  --color-fifa-red: #FF004D;
-  --color-fifa-orange: #FF5E00;
+  --color-bg-base: #09090B;
+  --color-surface: #121622;
+  --color-surface-elevated: #171C2B;
+  --color-accent: #10B981;
+}
+
+@layer base {
+  body {
+    background-color: #09090B;
+    color: #F4F4F5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Remove number input spinners for cleaner score inputs */
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type="number"] {
+    -moz-appearance: textfield;
+  }
 }
 
 @layer utilities {
@@ -17,11 +35,10 @@
     background: transparent;
   }
   .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: var(--color-fifa-purple);
-    border-radius: 10px;
-    opacity: 0.3;
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 9999px;
   }
   .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: var(--color-fifa-blue);
+    background: rgba(255, 255, 255, 0.25);
   }
 }

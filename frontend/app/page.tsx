@@ -1,63 +1,120 @@
 import Link from "next/link";
+import {
+  ArrowRight,
+  Globe,
+  Shield,
+  BarChart3,
+  GitBranch,
+  LayoutGrid,
+} from "lucide-react";
+
+const features = [
+  {
+    icon: Globe,
+    stat: "48",
+    title: "Seleções",
+    description:
+      "Cobertura completa do formato expandido em 12 grupos e 104 partidas oficiais.",
+  },
+  {
+    icon: Shield,
+    stat: "IA",
+    title: "Análise Tática",
+    description:
+      "Dossiês por seleção com convocados, esquema base, boletim médico e leitura editorial.",
+  },
+  {
+    icon: BarChart3,
+    stat: "Tempo Real",
+    title: "Motor de Tabelas",
+    description:
+      "Cálculo automático de pontos, saldo de gols, aproveitamento e critérios de desempate.",
+  },
+  {
+    icon: GitBranch,
+    stat: "16-avos",
+    title: "Chaveamento Completo",
+    description:
+      "Simulação interativa de todas as fases eliminatórias, incluindo disputas por pênaltis.",
+  },
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col items-center justify-center min-h-[80vh] px-4 py-16 text-center">
-      
+    <div className="py-10 md:py-16 space-y-12">
       {/* Hero Section */}
-      <div className="bg-slate-800/40 backdrop-blur-md p-10 md:p-16 rounded-3xl shadow-2xl border border-slate-700/50 max-w-4xl relative overflow-hidden group">
-        
-        {/* Glow Effects inside the card */}
-        <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] bg-emerald-500/20 blur-[100px] rounded-full group-hover:bg-emerald-400/30 transition-all duration-700 pointer-events-none"></div>
-        <div className="absolute bottom-[-20%] right-[-10%] w-[50%] h-[50%] bg-fuchsia-500/20 blur-[100px] rounded-full group-hover:bg-fuchsia-400/30 transition-all duration-700 pointer-events-none"></div>
+      <section className="bg-[#121622] border border-white/10 rounded-2xl p-8 md:p-14">
+        <div className="max-w-3xl">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold uppercase tracking-wider mb-6">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+            Copa do Mundo FIFA 2026
+          </div>
 
-        <h1 className="text-5xl md:text-7xl font-black mb-6 tracking-tighter relative z-10">
-          <span className="block text-slate-100 mb-2">Simulador Oficial da</span>
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-cyan-400 to-fuchsia-500 drop-shadow-sm">
-            Copa do Mundo 2026
-          </span>
-        </h1>
-        
-        <p className="text-lg md:text-xl text-slate-300 font-medium max-w-2xl mx-auto mb-10 leading-relaxed relative z-10">
-          Acompanhe o maior torneio da história com 48 seleções. Simule os placares da fase de grupos, veja a classificação atualizada em tempo real e avance para o mata-mata épico.
-        </p>
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-white leading-[1.08] mb-5">
+            Simulador e Centro de Inteligência do Mundial
+          </h1>
 
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 relative z-10">
-          <Link 
-            href="/grupos" 
-            className="px-8 py-4 bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-900 font-black rounded-full text-lg tracking-wide shadow-lg shadow-emerald-500/30 transform hover:-translate-y-1 transition-all duration-300 w-full sm:w-auto text-center"
+          <p className="text-base md:text-lg text-zinc-400 leading-relaxed mb-8 max-w-2xl">
+            Simule os placares da fase de grupos, acompanhe a classificação
+            atualizada em tempo real, avance pelo chaveamento do mata-mata e
+            consulte dossiês táticos das 48 seleções.
+          </p>
+
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <Link
+              href="/grupos"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-sm transition-colors"
+            >
+              <LayoutGrid className="w-4 h-4" strokeWidth={2} />
+              <span>Fase de Grupos</span>
+              <ArrowRight className="w-4 h-4" strokeWidth={2} />
+            </Link>
+
+            <Link
+              href="/simulador"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-white text-zinc-950 hover:bg-zinc-200 font-semibold text-sm transition-colors"
+            >
+              <GitBranch className="w-4 h-4" strokeWidth={2} />
+              <span>Simulador Mata-Mata</span>
+            </Link>
+
+            <Link
+              href="/selecoes"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#09090B] hover:bg-white/[0.04] text-zinc-200 font-semibold text-sm border border-white/10 transition-colors"
+            >
+              <Shield className="w-4 h-4 text-zinc-400" strokeWidth={2} />
+              <span>Hub de Seleções</span>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Metrics / Capabilities Grid */}
+      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {features.map(({ icon: Icon, stat, title, description }) => (
+          <div
+            key={title}
+            className="bg-[#121622] border border-white/10 rounded-xl p-6 flex flex-col justify-between hover:border-white/20 transition-colors"
           >
-            Acessar Fase de Grupos
-          </Link>
-          <Link 
-            href="/simulador" 
-            className="px-8 py-4 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-full text-lg tracking-wide border border-slate-600 shadow-lg transform hover:-translate-y-1 transition-all duration-300 w-full sm:w-auto text-center"
-          >
-            Mata-Mata
-          </Link>
-        </div>
-
-      </div>
-      
-      {/* Informative Badges */}
-      <div className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl w-full">
-        <div className="bg-slate-900/50 p-6 rounded-2xl border border-slate-800 flex flex-col items-center text-center">
-          <span className="text-4xl mb-3">🌍</span>
-          <h3 className="text-emerald-400 font-bold text-lg mb-2">48 Seleções</h3>
-          <p className="text-slate-400 text-sm">O primeiro mundial com o novo formato expandido.</p>
-        </div>
-        <div className="bg-slate-900/50 p-6 rounded-2xl border border-slate-800 flex flex-col items-center text-center">
-          <span className="text-4xl mb-3">📊</span>
-          <h3 className="text-cyan-400 font-bold text-lg mb-2">Motor de Tabelas</h3>
-          <p className="text-slate-400 text-sm">Cálculo de pontos, saldo e gols em tempo real.</p>
-        </div>
-        <div className="bg-slate-900/50 p-6 rounded-2xl border border-slate-800 flex flex-col items-center text-center">
-          <span className="text-4xl mb-3">🏆</span>
-          <h3 className="text-fuchsia-400 font-bold text-lg mb-2">Mata-Mata 16-avos</h3>
-          <p className="text-slate-400 text-sm">Chaveamento complexo e emocionante até a final.</p>
-        </div>
-      </div>
-      
+            <div>
+              <div className="flex items-center justify-between mb-4">
+                <div className="w-9 h-9 rounded-lg bg-[#09090B] border border-white/10 flex items-center justify-center text-emerald-500">
+                  <Icon className="w-4 h-4" strokeWidth={1.75} />
+                </div>
+                <span className="text-xs font-semibold text-zinc-400 uppercase tracking-wider tabular-nums">
+                  {stat}
+                </span>
+              </div>
+              <h2 className="text-base font-semibold text-white mb-1.5">
+                {title}
+              </h2>
+              <p className="text-sm text-zinc-400 leading-relaxed">
+                {description}
+              </p>
+            </div>
+          </div>
+        ))}
+      </section>
     </div>
   );
 }

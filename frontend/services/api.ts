@@ -52,3 +52,78 @@ export const simulateKnockout = async () => {
     throw error;
   }
 };
+
+
+export interface Player {
+  id: number;
+  name: string;
+  position: 'GK' | 'DEF' | 'MID' | 'FWD';
+  position_display: string;
+  number: number | null;
+  club: string;
+  age: number | null;
+  is_captain: boolean;
+  is_key_player: boolean;
+  photo_url?: string | null;
+  injury_status: 'FIT' | 'DOUBT' | 'INJURED' | 'SUSPENDED';
+  injury_status_display: string;
+  injury_notes: string;
+}
+
+export interface TeamIntel {
+  id: number;
+  coach: string;
+  formation: string;
+  fifa_ranking: number;
+  recent_form: string;
+  tactical_style: string;
+  strengths: string[];
+  weaknesses: string[];
+  key_injuries_summary: string;
+  media_sentiment: string;
+  media_sources: string[];
+  press_summary: string;
+  ai_analysis: string;
+  last_updated: string;
+}
+
+export interface TeamDetail {
+  id: number;
+  name: string;
+  strength: number;
+  flag_url: string;
+  group: number;
+  group_name: string;
+  intel: TeamIntel | null;
+  players: Player[];
+}
+
+export const getTacticalHub = async (): Promise<TeamDetail[]> => {
+  try {
+    const response = await api.get('tactical-hub/');
+    return response.data;
+  } catch (error) {
+    console.error("Erro ao buscar panorama tático:", error);
+    throw error;
+  }
+};
+
+export const getTeamDetail = async (teamId: number): Promise<TeamDetail> => {
+  try {
+    const response = await api.get(`teams/${teamId}/`);
+    return response.data;
+  } catch (error) {
+    console.error(`Erro ao buscar detalhes da seleção ${teamId}:`, error);
+    throw error;
+  }
+};
+
+export const refreshTeamIntel = async (teamId: number): Promise<TeamDetail> => {
+  try {
+    const response = await api.post(`teams/${teamId}/generate-intel/`);
+    return response.data;
+  } catch (error) {
+    console.error(`Erro ao regenerar inteligência da seleção ${teamId}:`, error);
+    throw error;
+  }
+};

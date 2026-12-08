@@ -23,72 +23,100 @@ export interface Match {
 
 interface MatchCardProps {
   match: Match;
-  onScoreChange: (matchId: number, team: 'team1' | 'team2', score: number | null, isPenalty?: boolean) => void;
+  onScoreChange: (
+    matchId: number,
+    team: "team1" | "team2",
+    score: number | null,
+    isPenalty?: boolean
+  ) => void;
 }
 
 export default function MatchCard({ match, onScoreChange }: MatchCardProps) {
-  const isKnockout = match.stage && match.stage !== 'GROUP';
-  const isTied = match.score1 !== null && match.score2 !== null && match.score1 === match.score2;
+  const isKnockout = match.stage && match.stage !== "GROUP";
+  const isTied =
+    match.score1 !== null &&
+    match.score2 !== null &&
+    match.score1 === match.score2;
   const showPenalties = isKnockout && isTied;
 
-  let matchInfo = '';
+  let matchInfo = "";
   if (match.official_id || match.match_date_utc || match.stadium_name) {
     const parts = [];
-    if (match.official_id) parts.push(`Partida nº ${match.official_id}`);
+    if (match.official_id) parts.push(`Jogo #${match.official_id}`);
     if (match.match_date_utc) {
       const d = new Date(match.match_date_utc);
-      const day = d.getDate().toString().padStart(2, '0');
-      const month = (d.getMonth() + 1).toString().padStart(2, '0');
-      const hours = d.getHours().toString().padStart(2, '0');
-      const minutes = d.getMinutes().toString().padStart(2, '0');
-      parts.push(`${day}/${month} às ${hours}:${minutes}`);
+      const day = d.getDate().toString().padStart(2, "0");
+      const month = (d.getMonth() + 1).toString().padStart(2, "0");
+      const hours = d.getHours().toString().padStart(2, "0");
+      const minutes = d.getMinutes().toString().padStart(2, "0");
+      parts.push(`${day}/${month} ${hours}:${minutes}`);
     }
     if (match.stadium_name) parts.push(match.stadium_name);
-    matchInfo = parts.join(' | ');
+    matchInfo = parts.join(" · ");
   }
 
   return (
-    <div className="w-full flex flex-col bg-slate-950/60 p-1 rounded mb-1 shadow-sm hover:bg-slate-900 hover:shadow-md transition-all duration-300 group">
-      
+    <div
+      className={`w-full flex flex-col bg-[#09090B] border border-white/10 hover:border-white/20 rounded-lg transition-colors ${
+        isKnockout ? "p-1.5" : "p-3"
+      }`}
+    >
       {matchInfo && (
-        <div className="text-[10px] sm:text-xs text-slate-500 font-bold uppercase tracking-widest text-center mb-2 pb-2 border-b border-slate-800/50 truncate">
+        <div className="text-[11px] text-zinc-500 font-medium text-center mb-2.5 pb-2 border-b border-white/[0.06] truncate tabular-nums">
           {matchInfo}
         </div>
       )}
 
       {isKnockout ? (
-        <div className="w-full flex flex-col relative z-10">
+        <div className="w-full flex flex-col">
           {/* Linha Time 1 */}
-          <div className="flex justify-between items-center w-full py-1 border-b border-slate-700/50">
-            <div className="flex items-center gap-2">
-              {match.team1 && (
+          <div className="flex justify-between items-center w-full py-1 border-b border-white/[0.06]">
+            <div className="flex items-center gap-1.5 min-w-0">
+              {match.team1 ? (
                 <img
                   src={match.team1.flag_url}
                   alt={match.team1.name}
-                  className="w-4 h-4 rounded-full object-cover shrink-0"
+                  className="w-4 h-4 rounded-full object-cover shrink-0 border border-white/10"
                 />
+              ) : (
+                <span className="w-4 h-4 rounded-full bg-white/5 border border-white/10 shrink-0" />
               )}
-              <span className="text-xs font-bold text-slate-300 truncate w-12 leading-tight">
-                {match.team1 ? match.team1.name : "Vencedor"}
+              <span className="text-[11px] font-medium text-zinc-200 truncate w-14 leading-tight">
+                {match.team1 ? match.team1.name : "A definir"}
               </span>
             </div>
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1 shrink-0">
               {showPenalties && (
                 <input
                   type="number"
                   min="0"
-                  className="w-4 text-center text-[10px] font-bold text-yellow-400 bg-transparent border-none focus:ring-0 focus:outline-none p-0 m-0"
-                  value={match.penalties_score1 ?? ''}
-                  onChange={(e) => onScoreChange(match.id, 'team1', e.target.value ? parseInt(e.target.value) : null, true)}
+                  aria-label="Pênaltis Time 1"
+                  className="w-4 text-center text-[10px] font-semibold tabular-nums text-amber-400 bg-transparent border-none focus:ring-0 focus:outline-none p-0"
+                  value={match.penalties_score1 ?? ""}
+                  onChange={(e) =>
+                    onScoreChange(
+                      match.id,
+                      "team1",
+                      e.target.value ? parseInt(e.target.value) : null,
+                      true
+                    )
+                  }
                   placeholder="-"
                 />
               )}
               <input
                 type="number"
                 min="0"
-                className="w-6 h-6 text-center text-xs font-bold text-white bg-slate-800 rounded focus:ring-1 focus:ring-slate-500 focus:outline-none transition-all placeholder-slate-700"
-                value={match.score1 ?? ''}
-                onChange={(e) => onScoreChange(match.id, 'team1', e.target.value ? parseInt(e.target.value) : null)}
+                aria-label="Placar Time 1"
+                className="w-6 h-6 text-center text-xs font-semibold tabular-nums text-white bg-[#121622] border border-white/10 rounded focus:border-emerald-500 focus:outline-none transition-colors placeholder-zinc-600 disabled:opacity-40"
+                value={match.score1 ?? ""}
+                onChange={(e) =>
+                  onScoreChange(
+                    match.id,
+                    "team1",
+                    e.target.value ? parseInt(e.target.value) : null
+                  )
+                }
                 placeholder="-"
                 disabled={!match.team1 || !match.team2}
               />
@@ -96,36 +124,53 @@ export default function MatchCard({ match, onScoreChange }: MatchCardProps) {
           </div>
 
           {/* Linha Time 2 */}
-          <div className="flex justify-between items-center w-full py-1 border-b border-slate-700/50">
-            <div className="flex items-center gap-2">
-              {match.team2 && (
+          <div className="flex justify-between items-center w-full py-1">
+            <div className="flex items-center gap-1.5 min-w-0">
+              {match.team2 ? (
                 <img
                   src={match.team2.flag_url}
                   alt={match.team2.name}
-                  className="w-4 h-4 rounded-full object-cover shrink-0"
+                  className="w-4 h-4 rounded-full object-cover shrink-0 border border-white/10"
                 />
+              ) : (
+                <span className="w-4 h-4 rounded-full bg-white/5 border border-white/10 shrink-0" />
               )}
-              <span className="text-xs font-bold text-slate-300 truncate w-12 leading-tight">
-                {match.team2 ? match.team2.name : "Vencedor"}
+              <span className="text-[11px] font-medium text-zinc-200 truncate w-14 leading-tight">
+                {match.team2 ? match.team2.name : "A definir"}
               </span>
             </div>
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1 shrink-0">
               {showPenalties && (
                 <input
                   type="number"
                   min="0"
-                  className="w-4 text-center text-[10px] font-bold text-yellow-400 bg-transparent border-none focus:ring-0 focus:outline-none p-0 m-0"
-                  value={match.penalties_score2 ?? ''}
-                  onChange={(e) => onScoreChange(match.id, 'team2', e.target.value ? parseInt(e.target.value) : null, true)}
+                  aria-label="Pênaltis Time 2"
+                  className="w-4 text-center text-[10px] font-semibold tabular-nums text-amber-400 bg-transparent border-none focus:ring-0 focus:outline-none p-0"
+                  value={match.penalties_score2 ?? ""}
+                  onChange={(e) =>
+                    onScoreChange(
+                      match.id,
+                      "team2",
+                      e.target.value ? parseInt(e.target.value) : null,
+                      true
+                    )
+                  }
                   placeholder="-"
                 />
               )}
               <input
                 type="number"
                 min="0"
-                className="w-6 h-6 text-center text-xs font-bold text-white bg-slate-800 rounded focus:ring-1 focus:ring-slate-500 focus:outline-none transition-all placeholder-slate-700"
-                value={match.score2 ?? ''}
-                onChange={(e) => onScoreChange(match.id, 'team2', e.target.value ? parseInt(e.target.value) : null)}
+                aria-label="Placar Time 2"
+                className="w-6 h-6 text-center text-xs font-semibold tabular-nums text-white bg-[#121622] border border-white/10 rounded focus:border-emerald-500 focus:outline-none transition-colors placeholder-zinc-600 disabled:opacity-40"
+                value={match.score2 ?? ""}
+                onChange={(e) =>
+                  onScoreChange(
+                    match.id,
+                    "team2",
+                    e.target.value ? parseInt(e.target.value) : null
+                  )
+                }
                 placeholder="-"
                 disabled={!match.team1 || !match.team2}
               />
@@ -133,90 +178,115 @@ export default function MatchCard({ match, onScoreChange }: MatchCardProps) {
           </div>
         </div>
       ) : (
-        <div className="w-full flex justify-between items-center relative z-10">
+        <div className="w-full flex justify-between items-center gap-2">
           {/* Time 1 (Mandante) */}
-          <div className="w-1/3 flex justify-end items-center gap-2 min-w-0">
-            <span className="text-xs font-bold text-slate-300 truncate text-right group-hover:text-white transition-colors leading-tight">
-              {match.team1 ? match.team1.name : "Vencedor"}
+          <div className="flex-1 flex justify-end items-center gap-2 min-w-0">
+            <span className="text-xs sm:text-sm font-medium text-zinc-200 truncate text-right leading-tight">
+              {match.team1 ? match.team1.name : "A definir"}
             </span>
             {match.team1 && (
               <img
                 src={match.team1.flag_url}
                 alt={match.team1.name}
-                className="w-4 h-4 rounded-full object-cover shrink-0"
+                className="w-5 h-5 rounded-full object-cover shrink-0 border border-white/10"
               />
             )}
           </div>
 
-          {/* Placar Central (Gols e Pênaltis Empilhados) */}
-          <div className="w-1/3 flex flex-col justify-center items-center">
-            {/* Linha 1: Tempo Normal */}
-            <div className="flex items-center justify-center gap-1">
+          {/* Placar Central */}
+          <div className="flex flex-col justify-center items-center shrink-0">
+            <div className="flex items-center justify-center gap-1.5">
               <input
                 type="number"
                 min="0"
-                className="w-6 h-6 text-center text-xs font-bold text-white bg-slate-900/50 rounded focus:ring-1 focus:ring-slate-500 focus:outline-none transition-all placeholder-slate-700"
-                value={match.score1 ?? ''}
-                onChange={(e) => onScoreChange(match.id, 'team1', e.target.value ? parseInt(e.target.value) : null)}
+                aria-label={`Placar ${match.team1?.name || "Time 1"}`}
+                className="w-8 h-8 text-center text-sm font-semibold tabular-nums text-white bg-[#121622] border border-white/10 rounded-md focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500/30 focus:outline-none transition-colors placeholder-zinc-600 disabled:opacity-40"
+                value={match.score1 ?? ""}
+                onChange={(e) =>
+                  onScoreChange(
+                    match.id,
+                    "team1",
+                    e.target.value ? parseInt(e.target.value) : null
+                  )
+                }
                 placeholder="-"
                 disabled={!match.team1 || !match.team2}
               />
-              <span className="text-slate-600 font-bold text-[9px]">X</span>
+              <span className="text-zinc-600 font-medium text-xs">×</span>
               <input
                 type="number"
                 min="0"
-                className="w-6 h-6 text-center text-xs font-bold text-white bg-slate-900/50 rounded focus:ring-1 focus:ring-slate-500 focus:outline-none transition-all placeholder-slate-700"
-                value={match.score2 ?? ''}
-                onChange={(e) => onScoreChange(match.id, 'team2', e.target.value ? parseInt(e.target.value) : null)}
+                aria-label={`Placar ${match.team2?.name || "Time 2"}`}
+                className="w-8 h-8 text-center text-sm font-semibold tabular-nums text-white bg-[#121622] border border-white/10 rounded-md focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500/30 focus:outline-none transition-colors placeholder-zinc-600 disabled:opacity-40"
+                value={match.score2 ?? ""}
+                onChange={(e) =>
+                  onScoreChange(
+                    match.id,
+                    "team2",
+                    e.target.value ? parseInt(e.target.value) : null
+                  )
+                }
                 placeholder="-"
                 disabled={!match.team1 || !match.team2}
               />
             </div>
 
-            {/* Linha 2: Pênaltis (Renderização Condicional) */}
             {showPenalties && (
-              <div className="flex items-center justify-center gap-0.5 mt-0.5 animate-in zoom-in duration-300">
-                <span className="text-slate-500 font-bold text-[9px]">(</span>
+              <div className="flex items-center justify-center gap-1 mt-1">
+                <span className="text-zinc-500 text-[10px]">(</span>
                 <input
                   type="number"
                   min="0"
-                  className="w-4 h-4 text-center text-[10px] font-bold text-yellow-400 bg-transparent border-none focus:ring-0 focus:outline-none p-0 m-0"
-                  value={match.penalties_score1 ?? ''}
-                  onChange={(e) => onScoreChange(match.id, 'team1', e.target.value ? parseInt(e.target.value) : null, true)}
+                  className="w-4 h-4 text-center text-[10px] font-semibold tabular-nums text-amber-400 bg-transparent border-none focus:ring-0 focus:outline-none p-0"
+                  value={match.penalties_score1 ?? ""}
+                  onChange={(e) =>
+                    onScoreChange(
+                      match.id,
+                      "team1",
+                      e.target.value ? parseInt(e.target.value) : null,
+                      true
+                    )
+                  }
                   placeholder="-"
                 />
-                <span className="text-yellow-500/70 font-black text-[8px]">PEN</span>
+                <span className="text-amber-500/80 font-semibold text-[9px] uppercase">
+                  PEN
+                </span>
                 <input
                   type="number"
                   min="0"
-                  className="w-4 h-4 text-center text-[10px] font-bold text-yellow-400 bg-transparent border-none focus:ring-0 focus:outline-none p-0 m-0"
-                  value={match.penalties_score2 ?? ''}
-                  onChange={(e) => onScoreChange(match.id, 'team2', e.target.value ? parseInt(e.target.value) : null, true)}
+                  className="w-4 h-4 text-center text-[10px] font-semibold tabular-nums text-amber-400 bg-transparent border-none focus:ring-0 focus:outline-none p-0"
+                  value={match.penalties_score2 ?? ""}
+                  onChange={(e) =>
+                    onScoreChange(
+                      match.id,
+                      "team2",
+                      e.target.value ? parseInt(e.target.value) : null,
+                      true
+                    )
+                  }
                   placeholder="-"
                 />
-                <span className="text-slate-500 font-bold text-[9px]">)</span>
+                <span className="text-zinc-500 text-[10px]">)</span>
               </div>
             )}
           </div>
 
           {/* Time 2 (Visitante) */}
-          <div className="w-1/3 flex justify-start items-center gap-2 min-w-0">
+          <div className="flex-1 flex justify-start items-center gap-2 min-w-0">
             {match.team2 && (
               <img
                 src={match.team2.flag_url}
                 alt={match.team2.name}
-                className="w-4 h-4 rounded-full object-cover shrink-0"
+                className="w-5 h-5 rounded-full object-cover shrink-0 border border-white/10"
               />
             )}
-            <span className="text-xs font-bold text-slate-300 truncate text-left group-hover:text-white transition-colors leading-tight">
-              {match.team2 ? match.team2.name : "Vencedor"}
+            <span className="text-xs sm:text-sm font-medium text-zinc-200 truncate text-left leading-tight">
+              {match.team2 ? match.team2.name : "A definir"}
             </span>
           </div>
         </div>
       )}
-
-
-
     </div>
   );
 }
