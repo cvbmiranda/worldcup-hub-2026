@@ -1,3 +1,5 @@
+import json
+from pathlib import Path
 from django.core.management.base import BaseCommand
 from django.db import transaction
 from tournament.models import Team, Player, TeamIntel
@@ -5,6 +7,25 @@ from tournament.intelligence import (
     generate_or_refresh_team_intel,
     get_curated_team_metadata,
 )
+
+SQUADS_DIR = Path(__file__).resolve().parents[2] / "data" / "squads"
+
+
+def load_json_squads():
+    """
+    Carrega automaticamente todos os arquivos JSON de convocados em
+    backend/tournament/data/squads/ no formato {team_name: [player_dict, ...]}.
+    """
+    squads = {}
+    if not SQUADS_DIR.exists():
+        return squads
+
+    for json_file in sorted(SQUADS_DIR.glob("*.json")):
+        with json_file.open("r", encoding="utf-8") as fp:
+            data = json.load(fp)
+            if isinstance(data, dict):
+                squads.update(data)
+    return squads
 
 
 class Command(BaseCommand):
@@ -513,6 +534,7 @@ class Command(BaseCommand):
             ],
         }
 
+        json_squads = load_json_squads()
         curated_meta = get_curated_team_metadata()
         all_teams = Team.objects.all()
         created_players_count = 0
@@ -528,34 +550,51 @@ class Command(BaseCommand):
                     team.save(update_fields=['strength'])
 
                 team.players.all().delete()
-                players_data = rosters.get(team.name, [])
-                if not players_data:
-                    missing_roster_teams.append(team.name)
 
-                for (
-                    p_name,
-                    pos,
-                    num,
-                    club,
-                    age,
-                    is_cap,
-                    is_key,
-                    inj_status,
-                    inj_notes,
-                ) in players_data:
-                    Player.objects.create(
-                        team=team,
-                        name=p_name,
-                        position=pos,
-                        number=num,
-                        club=club,
-                        age=age,
-                        is_captain=is_cap,
-                        is_key_player=is_key,
-                        injury_status=inj_status,
-                        injury_notes=inj_notes,
-                    )
-                    created_players_count += 1
+                if team.name in json_squads:
+                    for p in json_squads[team.name]:
+                        Player.objects.create(
+                            team=team,
+                            name=p['name'],
+                            position=p['position'],
+                            number=p.get('number'),
+                            club=p.get('club', ''),
+                            age=p.get('age'),
+                            is_captain=p.get('is_captain', False),
+                            is_key_player=p.get('is_key_player', False),
+                            injury_status=p.get('injury_status', 'FIT'),
+                            injury_notes=p.get('injury_notes', ''),
+                        )
+                        created_players_count += 1
+                else:
+                    players_data = rosters.get(team.name, [])
+                    if not players_data:
+                        missing_roster_teams.append(team.name)
+
+                    for (
+                        p_name,
+                        pos,
+                        num,
+                        club,
+                        age,
+                        is_cap,
+                        is_key,
+                        inj_status,
+                        inj_notes,
+                    ) in players_data:
+                        Player.objects.create(
+                            team=team,
+                            name=p_name,
+                            position=pos,
+                            number=num,
+                            club=club,
+                            age=age,
+                            is_captain=is_cap,
+                            is_key_player=is_key,
+                            injury_status=inj_status,
+                            injury_notes=inj_notes,
+                        )
+                        created_players_count += 1
 
                 generate_or_refresh_team_intel(team)
                 teams_processed += 1
