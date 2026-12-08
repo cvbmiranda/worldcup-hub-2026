@@ -242,7 +242,7 @@ export default function SimuladorPage() {
     }
 
     const summary =
-      "Estou simulando o chaveamento oficial da Copa do Mundo 2026 no WorldCup Hub. Monte o seu palpite:";
+      "Estou simulando o chaveamento da Copa do Mundo 2026 no WorldCup Hub. Monte o seu palpite:";
     return {
       summary,
       fullText: `${summary} ${url}`,
@@ -338,21 +338,21 @@ export default function SimuladorPage() {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-white/15">
         <div>
           <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#00AEEF] block mb-1">
-            Eliminatórias Oficiais
+            Fase Eliminatória
           </span>
           <h1 className="font-display text-3xl sm:text-4xl uppercase tracking-tight text-white">
             Simulador Mata-Mata
           </h1>
           <p className="text-sm text-slate-300 mt-1.5">
-            Chaveamento eliminatório oficial da Copa do Mundo 2026 dos 16-avos
-            até a final.
+            Chaveamento eliminatório da Copa do Mundo 2026 dos 16-avos até a
+            final.
           </p>
         </div>
 
         {knockoutMatches.length > 0 && (
           <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#0C1B54] border border-white/15 text-xs font-bold text-white uppercase tracking-wider self-start sm:self-auto">
             <GitBranch className="w-3.5 h-3.5 text-[#9CE600]" />
-            Chaveamento Oficial 26
+            Chaveamento 2026
           </span>
         )}
       </div>
@@ -386,7 +386,7 @@ export default function SimuladorPage() {
                 Gerar Chaveamento das Eliminatórias
               </h2>
               <p className="text-sm text-slate-300 leading-relaxed mb-8">
-                Quando a fase de grupos for concluída, gere a árvore oficial dos
+                Quando a fase de grupos for concluída, gere a árvore dos
                 16-avos de final com base na classificação dos 12 grupos e dos 8
                 melhores terceiros colocados.
               </p>

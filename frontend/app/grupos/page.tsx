@@ -187,7 +187,7 @@ export default function GruposPage() {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-white/15">
         <div>
           <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#00AEEF] block mb-1">
-            FIFA World Cup 2026
+            Copa do Mundo 2026
           </span>
           <h1 className="font-display text-3xl sm:text-4xl uppercase tracking-tight text-white">
             Fase de Grupos

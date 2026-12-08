@@ -16,7 +16,7 @@ const features = [
     title: "Seleções",
     accent: "#00AEEF",
     description:
-      "Cobertura completa do formato expandido em 12 grupos e 104 partidas oficiais.",
+      "Cobertura completa do formato expandido em 12 grupos e 104 partidas.",
   },
   {
     icon: Shield,
@@ -92,7 +92,7 @@ export default function Home() {
             </svg>
 
             <div className="absolute inset-0 flex items-center justify-center">
-              <WorldCupLogo className="w-24 h-28" />
+              <WorldCupLogo className="w-28 h-[106px]" />
             </div>
           </div>
         </div>
@@ -101,13 +101,13 @@ export default function Home() {
         <div className="relative z-10 p-8 md:p-14 max-w-2xl lg:max-w-[58%]">
           <div className="inline-flex items-center gap-2.5 px-3 py-1 rounded-md bg-[#06113C] border border-white/15 text-xs font-bold uppercase tracking-[0.16em] text-white mb-6">
             <span className="w-2 h-2 rounded-xs bg-[#9CE600]" />
-            <span>WE ARE 26</span>
+            <span>COPA 2026</span>
             <span className="text-slate-500">/</span>
-            <span className="text-[#00AEEF]">FIFA WORLD CUP 2026</span>
+            <span className="text-[#00AEEF]">SIMULADOR INTERATIVO</span>
           </div>
 
           <h1 className="font-display text-4xl sm:text-5xl md:text-6xl uppercase tracking-tight text-white leading-[1.03] mb-5">
-            Simulador Oficial{" "}
+            Simulador da{" "}
             <span className="text-[#9CE600]">Copa 26</span>
           </h1>
 

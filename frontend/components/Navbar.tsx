@@ -17,7 +17,7 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 bg-[#06113C]/95 backdrop-blur-md border-b border-white/15">
-      {/* Faixa geométrica oficial FIFA 2026 */}
+      {/* Faixa geométrica inspirada na Copa 2026 */}
       <div className="grid grid-cols-5 h-1 w-full">
         <div className="bg-[#1D4ED8]" />
         <div className="bg-[#00AEEF]" />
@@ -29,15 +29,15 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         <Link
           href="/"
-          className="flex items-center gap-2.5 text-white hover:opacity-90 transition-opacity shrink-0"
+          className="flex items-center gap-3 text-white hover:opacity-90 transition-opacity shrink-0"
         >
-          <WorldCupLogo className="w-11 h-12" />
+          <WorldCupLogo className="w-12 h-11" />
           <div className="flex flex-col leading-none">
             <span className="font-display text-sm sm:text-base tracking-wide text-white uppercase">
               WorldCup Hub
             </span>
             <span className="text-[10px] font-semibold tracking-[0.2em] text-[#00AEEF] uppercase mt-0.5">
-              WE ARE 26
+              COPA 2026
             </span>
           </div>
         </Link>

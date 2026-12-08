@@ -15,8 +15,8 @@ const archivoBlack = Archivo_Black({
 });
 
 export const metadata: Metadata = {
-  title: "WorldCup Hub 2026 — WE ARE 26",
-  description: "Simulador e Hub de Inteligência da Copa do Mundo FIFA 2026",
+  title: "WorldCup Hub 2026",
+  description: "Simulador interativo e Hub de Inteligência da Copa do Mundo 2026",
 };
 
 export default function RootLayout({
