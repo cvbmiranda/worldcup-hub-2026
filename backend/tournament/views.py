@@ -1,3 +1,4 @@
+from django.db import transaction
 from django.http import JsonResponse
 from django.views.decorators.http import require_GET
 from rest_framework import generics
@@ -118,3 +119,60 @@ class SimulateKnockoutView(APIView):
             return Response({"status": "success"}, status=status.HTTP_200_OK)
         except Exception as e:
             return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
+
+class MatchBulkUpdateView(APIView):
+    """
+    Atualiza múltiplos placares de partidas em uma única transação atômica,
+    recalculando a tabela de classificação dos grupos afetados apenas uma vez.
+    """
+    def patch(self, request):
+        items = request.data.get("matches", [])
+        if not isinstance(items, list):
+            return Response(
+                {"error": "Campo 'matches' deve ser uma lista."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        affected_group_ids = set()
+        updated_count = 0
+
+        with transaction.atomic():
+            match_ids = [item.get("id") for item in items if item.get("id") is not None]
+            matches_map = {
+                m.id: m for m in Match.objects.filter(id__in=match_ids).select_related("group")
+            }
+
+            to_update = []
+            for item in items:
+                match = matches_map.get(item.get("id"))
+                if not match:
+                    continue
+                score1 = item.get("score1")
+                score2 = item.get("score2")
+                match.score1 = score1
+                match.score2 = score2
+                match.penalties_score1 = item.get("penalties_score1")
+                match.penalties_score2 = item.get("penalties_score2")
+                match.played = score1 is not None and score2 is not None
+                to_update.append(match)
+                if match.group_id:
+                    affected_group_ids.add(match.group_id)
+
+            if to_update:
+                Match.objects.bulk_update(
+                    to_update,
+                    ["score1", "score2", "penalties_score1", "penalties_score2", "played"],
+                )
+                updated_count = len(to_update)
+
+            for group_id in affected_group_ids:
+                update_group_standings(group_id)
+
+            if affected_group_ids:
+                calculate_group_positions()
+
+        return Response(
+            {"status": "ok", "updated": updated_count},
+            status=status.HTTP_200_OK,
+        )

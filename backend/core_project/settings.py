@@ -68,6 +68,8 @@ DATABASES = {
         conn_health_checks=True,
     )
 }
+if DATABASES['default'].get('ENGINE') == 'django.db.backends.sqlite3':
+    DATABASES['default'].setdefault('OPTIONS', {})['timeout'] = 20
 
 # Avisa o Django para usar o seu modelo de Usuário customizado!
 AUTH_USER_MODEL = 'tournament.User'

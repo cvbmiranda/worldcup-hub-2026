@@ -1,7 +1,8 @@
 from io import StringIO
 from django.core.management import call_command
 from django.test import TestCase
-from tournament.models import Tournament, Group, Team, Player, TeamIntel
+from django.utils import timezone
+from tournament.models import Tournament, Group, Team, Player, TeamIntel, Match, Standing
 
 
 class HealthCheckAndSeedTests(TestCase):
@@ -52,3 +53,33 @@ class HealthCheckAndSeedTests(TestCase):
         self.assertFalse(Player.objects.filter(name="Old Player").exists())
         self.assertGreater(Player.objects.filter(team=team).count(), 1)
         self.assertTrue(TeamIntel.objects.filter(team=team).exists())
+
+    def test_bulk_update_matches_updates_scores_and_standings(self):
+        tournament = Tournament.objects.create(name="WorldCup", year=2026)
+        group = Group.objects.create(name="A", tournament=tournament)
+        t1 = Team.objects.create(name="Brasil", group=group, strength=92.0)
+        t2 = Team.objects.create(name="Marrocos", group=group, strength=83.0)
+        Standing.objects.create(team=t1, group=group)
+        Standing.objects.create(team=t2, group=group)
+        match = Match.objects.create(
+            team1=t1,
+            team2=t2,
+            group=group,
+            stage=Match.Stage.GROUP,
+            match_date_utc=timezone.now(),
+        )
+
+        response = self.client.patch(
+            "/api/matches/bulk-update/",
+            data={"matches": [{"id": match.id, "score1": 2, "score2": 1}]},
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"status": "ok", "updated": 1})
+
+        match.refresh_from_db()
+        self.assertEqual(match.score1, 2)
+        self.assertEqual(match.score2, 1)
+        self.assertTrue(match.played)
+        self.assertEqual(Standing.objects.get(team=t1).points, 3)
+        self.assertEqual(Standing.objects.get(team=t2).points, 0)

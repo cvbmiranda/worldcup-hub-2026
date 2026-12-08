@@ -3,7 +3,8 @@ from .views import (
     health_check,
     GroupListView, TeamListView, TeamDetailView, PlayerListView,
     GenerateTeamIntelView, TacticalHubView,
-    MatchListView, MatchUpdateView, GenerateKnockoutView, SimulateKnockoutView
+    MatchListView, MatchUpdateView, MatchBulkUpdateView,
+    GenerateKnockoutView, SimulateKnockoutView
 )
 
 urlpatterns = [
@@ -16,6 +17,7 @@ urlpatterns = [
     path('tactical-hub/', TacticalHubView.as_view(), name='tactical-hub'),
     path('players/', PlayerListView.as_view(), name='player-list'),
     path('matches/', MatchListView.as_view(), name='match-list'),
+    path('matches/bulk-update/', MatchBulkUpdateView.as_view(), name='match-bulk-update'),
     path('matches/<int:pk>/', MatchUpdateView.as_view(), name='match-update'),
     path('generate-knockout/', GenerateKnockoutView.as_view(), name='generate-knockout'),
     path('simulate-knockout/', SimulateKnockoutView.as_view(), name='simulate-knockout'),

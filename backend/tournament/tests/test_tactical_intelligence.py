@@ -59,7 +59,7 @@ class TacticalIntelligenceTests(TestCase):
     def test_hybrid_intelligence_engine(self):
         intel = generate_or_refresh_team_intel(self.team)
         self.assertIsNotNone(intel)
-        self.assertEqual(intel.coach, "Dorival Júnior")
+        self.assertEqual(intel.coach, "Carlo Ancelotti")
         self.assertIn("Neymar Jr", intel.key_injuries_summary)
         self.assertIn("Vinicius Junior", intel.ai_analysis)
         self.assertIn("Danilo", intel.ai_analysis)
@@ -71,7 +71,7 @@ class TacticalIntelligenceTests(TestCase):
         self.assertEqual(len(response.data), 1)
         self.assertEqual(response.data[0]['name'], "Brasil")
         self.assertEqual(len(response.data[0]['players']), 3)
-        self.assertEqual(response.data[0]['intel']['coach'], "Dorival Júnior")
+        self.assertEqual(response.data[0]['intel']['coach'], "Carlo Ancelotti")
 
     def test_team_detail_api(self):
         generate_or_refresh_team_intel(self.team)
@@ -87,7 +87,7 @@ class TacticalIntelligenceTests(TestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data['name'], "Brasil")
         self.assertIsNotNone(response.data['intel'])
-        self.assertEqual(response.data['intel']['coach'], "Dorival Júnior")
+        self.assertEqual(response.data['intel']['coach'], "Carlo Ancelotti")
 
     def test_team_players_api(self):
         url = reverse('team-players', kwargs={'team_id': self.team.id})
