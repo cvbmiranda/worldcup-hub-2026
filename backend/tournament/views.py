@@ -1,3 +1,5 @@
+from django.http import JsonResponse
+from django.views.decorators.http import require_GET
 from rest_framework import generics
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -10,6 +12,11 @@ from .serializers import (
 )
 from .services import update_group_standings, calculate_group_positions, generate_knockout_stage
 from .intelligence import generate_or_refresh_team_intel
+
+
+@require_GET
+def health_check(request):
+    return JsonResponse({"status": "ok"}, status=200)
 
 class GroupListView(generics.ListAPIView):
     queryset = Group.objects.all().order_by('name')

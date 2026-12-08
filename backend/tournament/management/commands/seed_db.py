@@ -6,7 +6,21 @@ from datetime import datetime, timedelta
 class Command(BaseCommand):
     help = 'Popula a base de dados com os grupos da Copa de 2026, tabelas de classificação e gera os 72 jogos oficiais.'
 
-    def handle(self, *args, **kwargs):
+    def add_arguments(self, parser):
+        parser.add_argument(
+            '--force',
+            action='store_true',
+            help='Força a limpeza e recriação dos dados mesmo que o banco já esteja populado.',
+        )
+
+    def handle(self, *args, **options):
+        force = options.get('force', False)
+        if not force and (Team.objects.exists() or Tournament.objects.exists()):
+            self.stdout.write(self.style.WARNING(
+                "Banco de dados já populado. Nenhuma alteração foi feita (use --force para recriar)."
+            ))
+            return
+
         self.stdout.write("A limpar dados antigos...")
         Match.objects.all().delete()
         Standing.objects.all().delete()
@@ -112,4 +126,4 @@ class Command(BaseCommand):
         
         # Popula convocados e inteligência tática com IA para todas as 48 seleções
         from django.core.management import call_command
-        call_command('seed_tactical_data')
+        call_command('seed_tactical_data', force=force)

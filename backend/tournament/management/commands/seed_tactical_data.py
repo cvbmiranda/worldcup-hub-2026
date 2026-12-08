@@ -5,7 +5,21 @@ from tournament.intelligence import generate_or_refresh_team_intel
 class Command(BaseCommand):
     help = 'Popula o banco com elencos detalhados de convocados e análises táticas híbridas (Mídia + IA) para as 48 seleções.'
 
-    def handle(self, *args, **kwargs):
+    def add_arguments(self, parser):
+        parser.add_argument(
+            '--force',
+            action='store_true',
+            help='Força a limpeza e recriação dos convocados e análises táticas mesmo que já existam dados.',
+        )
+
+    def handle(self, *args, **options):
+        force = options.get('force', False)
+        if not force and (Player.objects.exists() or TeamIntel.objects.exists()):
+            self.stdout.write(self.style.WARNING(
+                "Dados táticos e convocados já populados. Nenhuma alteração foi feita (use --force para recriar)."
+            ))
+            return
+
         self.stdout.write("⚽ Iniciando carga de convocados e inteligência tática para as 48 seleções...")
 
         # Base de convocados detalhada para as principais e todas as seleções
