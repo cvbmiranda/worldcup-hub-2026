@@ -1,9 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { LayoutGrid, GitBranch, Shield, BarChart3 } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  LayoutGrid,
+  GitBranch,
+  Shield,
+  BarChart3,
+  Bookmark,
+  LogIn,
+  LogOut,
+  User,
+} from "lucide-react";
 import WorldCupLogo from "./WorldCupLogo";
+import { useAuth } from "../contexts/AuthContext";
 
 const navItems = [
   { href: "/grupos", label: "Fase de Grupos", icon: LayoutGrid },
@@ -14,6 +24,15 @@ const navItems = [
 
 export default function Navbar() {
   const pathname = usePathname();
+  const router = useRouter();
+  const { user, isAuthenticated, loading, logout } = useAuth();
+
+  const handleLogout = () => {
+    logout();
+    if (pathname === "/minhas-simulacoes") {
+      router.push("/");
+    }
+  };
 
   return (
     <header className="sticky top-0 z-50 bg-[#06113C]/95 backdrop-blur-md border-b border-white/15">
@@ -26,7 +45,7 @@ export default function Navbar() {
         <div className="bg-[#E30613]" />
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
         <Link
           href="/"
           className="flex items-center gap-3 text-white hover:opacity-90 transition-opacity shrink-0"
@@ -50,7 +69,7 @@ export default function Navbar() {
               <Link
                 key={href}
                 href={href}
-                className={`relative flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition-colors ${
+                className={`relative flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition-colors ${
                   isActive
                     ? "bg-[#0C1B54] text-white border border-white/15"
                     : "text-slate-300 hover:text-white hover:bg-white/[0.06] border border-transparent"
@@ -69,7 +88,65 @@ export default function Navbar() {
               </Link>
             );
           })}
+
+          {isAuthenticated && (
+            <Link
+              href="/minhas-simulacoes"
+              className={`relative flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition-colors ${
+                pathname === "/minhas-simulacoes"
+                  ? "bg-[#0C1B54] text-white border border-white/15"
+                  : "text-slate-300 hover:text-white hover:bg-white/[0.06] border border-transparent"
+              }`}
+            >
+              <Bookmark
+                className={`w-4 h-4 ${
+                  pathname === "/minhas-simulacoes"
+                    ? "text-[#9CE600]"
+                    : "text-slate-400"
+                }`}
+                strokeWidth={2}
+              />
+              <span>Minhas Simulações</span>
+              {pathname === "/minhas-simulacoes" && (
+                <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-[#9CE600] rounded-full" />
+              )}
+            </Link>
+          )}
         </nav>
+
+        {/* Área de autenticação */}
+        <div className="flex items-center gap-2 shrink-0">
+          {!loading &&
+            (isAuthenticated && user ? (
+              <>
+                <span className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#0C1B54] border border-white/15 text-xs font-semibold text-slate-200 max-w-[140px]">
+                  <User className="w-3.5 h-3.5 text-[#00AEEF] shrink-0" />
+                  <span className="truncate">{user.username}</span>
+                </span>
+                <button
+                  onClick={handleLogout}
+                  title="Sair"
+                  aria-label="Sair"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0C1B54] hover:bg-[#E30613]/15 text-slate-300 hover:text-[#ff6b74] border border-white/15 hover:border-[#E30613]/40 text-xs font-semibold transition-colors cursor-pointer"
+                >
+                  <LogOut className="w-3.5 h-3.5" strokeWidth={2} />
+                  <span className="hidden sm:inline">Sair</span>
+                </button>
+              </>
+            ) : (
+              <Link
+                href="/entrar"
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider border transition-colors ${
+                  pathname === "/entrar"
+                    ? "bg-[#9CE600] text-[#06113C] border-[#9CE600]"
+                    : "bg-[#0C1B54] hover:bg-white/10 text-white border-white/15"
+                }`}
+              >
+                <LogIn className="w-3.5 h-3.5" strokeWidth={2} />
+                <span>Entrar</span>
+              </Link>
+            ))}
+        </div>
       </div>
     </header>
   );

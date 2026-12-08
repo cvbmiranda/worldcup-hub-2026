@@ -130,13 +130,26 @@ export default function GruposPage() {
       .sort((a, b) => b.pts - a.pts || b.sg - a.sg || b.gp - a.gp);
   };
 
+  const samplePoisson = (lam: number) => {
+    const limit = Math.exp(-lam);
+    let k = 0;
+    let p = 1;
+    while (p > limit) {
+      k += 1;
+      p *= Math.random();
+    }
+    return k - 1;
+  };
+
   const handleRandomFill = async () => {
     const updatesPayload: { id: number; score1: number; score2: number }[] = [];
     const updatedMatches = matches.map((m) => {
       if (m.stage === "GROUP" && m.team1 && m.team2) {
-        const diff = ((m.team1.strength ?? 75) - (m.team2.strength ?? 75)) / 20;
-        const s1 = Math.max(0, Math.round(1.5 + diff + (Math.random() * 2 - 1)));
-        const s2 = Math.max(0, Math.round(1.5 - diff + (Math.random() * 2 - 1)));
+        const diff = ((m.team1.strength ?? 75) - (m.team2.strength ?? 75)) / 14;
+        const lam1 = Math.max(0.25, Math.min(3.4, 1.25 * Math.exp(diff * 0.55)));
+        const lam2 = Math.max(0.25, Math.min(3.4, 1.25 * Math.exp(-diff * 0.55)));
+        const s1 = Math.min(6, samplePoisson(lam1));
+        const s2 = Math.min(6, samplePoisson(lam2));
         updatesPayload.push({ id: m.id, score1: s1, score2: s2 });
         return { ...m, score1: s1, score2: s2 };
       }

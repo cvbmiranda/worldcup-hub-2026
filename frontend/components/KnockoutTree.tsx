@@ -1,5 +1,5 @@
 import React from "react";
-import { Check, Dices, RotateCcw, Share2, Trophy } from "lucide-react";
+import { BookmarkPlus, Check, Dices, RotateCcw, Share2, Trophy } from "lucide-react";
 import MatchCard, { Match } from "./MatchCard";
 
 interface KnockoutTreeProps {
@@ -13,6 +13,7 @@ interface KnockoutTreeProps {
   onSimulateAll?: () => void;
   onClearAll?: () => void;
   onShare?: () => void;
+  onSave?: () => void;
   copied?: boolean;
 }
 
@@ -22,6 +23,7 @@ export default function KnockoutTree({
   onSimulateAll,
   onClearAll,
   onShare,
+  onSave,
   copied = false,
 }: KnockoutTreeProps) {
   const r32 = matches
@@ -231,6 +233,15 @@ export default function KnockoutTree({
           >
             <RotateCcw className="w-4 h-4" strokeWidth={2} />
             <span>Reiniciar</span>
+          </button>
+        )}
+        {onSave && (
+          <button
+            onClick={onSave}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#1D4ED8] hover:bg-[#2563EB] text-white border border-white/15 font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer"
+          >
+            <BookmarkPlus className="w-4 h-4" strokeWidth={2} />
+            <span>Salvar Simulação</span>
           </button>
         )}
         {onShare && (
