@@ -33,6 +33,24 @@ export const updateMatchResult = async (
   }
 };
 
+export interface BulkMatchUpdateItem {
+  id: number;
+  score1: number | null;
+  score2: number | null;
+  penalties_score1?: number | null;
+  penalties_score2?: number | null;
+}
+
+export const bulkUpdateMatches = async (matches: BulkMatchUpdateItem[]) => {
+  try {
+    const response = await api.patch('matches/bulk-update/', { matches });
+    return response.data;
+  } catch (error) {
+    console.error("Erro ao atualizar partidas em lote:", error);
+    throw error;
+  }
+};
+
 export const generateKnockout = async () => {
   try {
     const response = await api.post('generate-knockout/');

@@ -3,8 +3,9 @@
 import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { Dices, Trash2, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
-import { api, updateMatchResult } from "../../services/api";
+import { api, updateMatchResult, bulkUpdateMatches } from "../../services/api";
 import MatchCard, { Match } from "../../components/MatchCard";
+import { getGroupTheme } from "../../utils/groupColors";
 
 interface Team {
   id: number;
@@ -129,39 +130,37 @@ export default function GruposPage() {
       .sort((a, b) => b.pts - a.pts || b.sg - a.sg || b.gp - a.gp);
   };
 
-  const handleRandomFill = () => {
+  const handleRandomFill = async () => {
+    const updatesPayload: { id: number; score1: number; score2: number }[] = [];
     const updatedMatches = matches.map((m) => {
       if (m.stage === "GROUP" && m.team1 && m.team2) {
-        const t1 = m.team1 as any;
-        const t2 = m.team2 as any;
-        const diff = (t1.strength - t2.strength) / 20;
+        const diff = ((m.team1.strength ?? 75) - (m.team2.strength ?? 75)) / 20;
         const s1 = Math.max(0, Math.round(1.5 + diff + (Math.random() * 2 - 1)));
         const s2 = Math.max(0, Math.round(1.5 - diff + (Math.random() * 2 - 1)));
+        updatesPayload.push({ id: m.id, score1: s1, score2: s2 });
         return { ...m, score1: s1, score2: s2 };
       }
       return m;
     });
     setMatches(updatedMatches);
-    updatedMatches.forEach((m) => {
-      if (m.stage === "GROUP") {
-        updateMatchResult(m.id, m.score1, m.score2).catch(console.error);
-      }
-    });
+    if (updatesPayload.length > 0) {
+      await bulkUpdateMatches(updatesPayload).catch(console.error);
+    }
   };
 
-  const handleClearAll = () => {
+  const handleClearAll = async () => {
+    const updatesPayload: { id: number; score1: null; score2: null }[] = [];
     const updatedMatches = matches.map((m) => {
       if (m.stage === "GROUP") {
+        updatesPayload.push({ id: m.id, score1: null, score2: null });
         return { ...m, score1: null, score2: null };
       }
       return m;
     });
     setMatches(updatedMatches);
-    updatedMatches.forEach((m) => {
-      if (m.stage === "GROUP") {
-        updateMatchResult(m.id, null, null).catch(console.error);
-      }
-    });
+    if (updatesPayload.length > 0) {
+      await bulkUpdateMatches(updatesPayload).catch(console.error);
+    }
   };
 
   const changeRound = (groupId: number, dir: number) => {
@@ -174,50 +173,57 @@ export default function GruposPage() {
 
   if (loading)
     return (
-      <div className="flex flex-col justify-center items-center h-64 gap-3 text-zinc-400">
-        <Loader2 className="w-6 h-6 animate-spin text-emerald-500" />
-        <span className="text-sm font-medium">Carregando grupos e partidas...</span>
+      <div className="flex flex-col justify-center items-center h-64 gap-3 text-slate-300">
+        <Loader2 className="w-6 h-6 animate-spin text-[#9CE600]" />
+        <span className="text-sm font-medium">
+          Carregando grupos e partidas...
+        </span>
       </div>
     );
 
   return (
     <div className="pb-12 space-y-8">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-white/10">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-white/15">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+          <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#00AEEF] block mb-1">
+            FIFA World Cup 2026
+          </span>
+          <h1 className="font-display text-3xl sm:text-4xl uppercase tracking-tight text-white">
             Fase de Grupos
           </h1>
-          <p className="text-sm text-zinc-400 mt-1">
-            Preencha os placares das 3 rodadas para atualizar a classificação em tempo real.
+          <p className="text-sm text-slate-300 mt-1.5">
+            Preencha os placares das 3 rodadas para atualizar a classificação em
+            tempo real.
           </p>
         </div>
 
         <div className="flex items-center gap-2.5">
           <button
             onClick={handleRandomFill}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-sm transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#9CE600] hover:bg-[#b0f522] text-[#06113C] font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer"
           >
-            <Dices className="w-4 h-4" strokeWidth={2} />
+            <Dices className="w-4 h-4" strokeWidth={2.25} />
             <span>Simular Placares</span>
           </button>
           <button
             onClick={handleClearAll}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#121622] hover:bg-rose-500/10 text-zinc-300 hover:text-rose-400 border border-white/10 hover:border-rose-500/30 font-medium text-sm transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#0C1B54] hover:bg-[#E30613]/15 text-slate-200 hover:text-[#ff6b74] border border-white/15 hover:border-[#E30613]/40 font-semibold text-xs uppercase tracking-wider transition-colors cursor-pointer"
           >
-            <Trash2 className="w-4 h-4" strokeWidth={1.75} />
+            <Trash2 className="w-4 h-4" strokeWidth={2} />
             <span>Limpar Tudo</span>
           </button>
         </div>
       </div>
 
       {/* Groups List */}
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-7">
         {groups.map((group) => {
           const groupMatches = matches
             .filter((m) => m.group === group.id)
             .sort((a, b) => a.id - b.id);
           const standings = calculateTable(group.teams, groupMatches);
+          const theme = getGroupTheme(group.name);
 
           const currentRound = activeRounds[group.id] || 1;
           const roundMatches = groupMatches.filter(
@@ -227,165 +233,193 @@ export default function GruposPage() {
           return (
             <section
               key={group.id}
-              className="w-full bg-[#121622] rounded-xl overflow-hidden border border-white/10 flex flex-col lg:flex-row"
+              className="w-full bg-[#0C1B54] rounded-xl overflow-hidden border border-white/15"
             >
-              {/* Standings Table */}
-              <div className="w-full lg:w-[54%] border-b lg:border-b-0 lg:border-r border-white/10 flex flex-col">
-                <div className="px-5 py-3.5 border-b border-white/10 flex items-center justify-between bg-[#0E121B]">
-                  <h2 className="text-sm font-bold text-white uppercase tracking-wider">
-                    Grupo {group.name}
-                  </h2>
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-zinc-400">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                    Top 2 classificam direto
+              {/* Per-Group Official 2026 Color Header Band */}
+              <div
+                className="px-5 py-3 flex items-center justify-between"
+                style={{
+                  backgroundColor: theme.accent,
+                  color: theme.textOnAccent,
+                }}
+              >
+                <div className="flex items-baseline gap-3">
+                  <span className="text-[11px] font-extrabold uppercase tracking-[0.22em] opacity-85">
+                    Grupo
+                  </span>
+                  <span className="font-display text-3xl sm:text-4xl leading-none tracking-tight">
+                    {group.name}
                   </span>
                 </div>
-
-                <div className="w-full overflow-x-auto">
-                  <table className="w-full text-left text-sm border-collapse">
-                    <thead>
-                      <tr className="text-zinc-500 border-b border-white/[0.06] text-[11px] uppercase tracking-wider">
-                        <th className="pl-5 pr-3 py-2.5 font-semibold">Seleção</th>
-                        <th
-                          className="px-2 py-2.5 text-center font-semibold text-zinc-200 w-9"
-                          title="Pontos"
-                        >
-                          P
-                        </th>
-                        <th className="px-2 py-2.5 text-center font-semibold w-8" title="Jogos">
-                          J
-                        </th>
-                        <th className="px-2 py-2.5 text-center font-semibold w-8" title="Vitórias">
-                          V
-                        </th>
-                        <th className="px-2 py-2.5 text-center font-semibold w-8" title="Empates">
-                          E
-                        </th>
-                        <th className="px-2 py-2.5 text-center font-semibold w-8" title="Derrotas">
-                          D
-                        </th>
-                        <th
-                          className="px-2 py-2.5 text-center font-semibold w-9"
-                          title="Saldo de Gols"
-                        >
-                          SG
-                        </th>
-                        <th
-                          className="pl-2 pr-4 py-2.5 text-center font-semibold w-12"
-                          title="Aproveitamento"
-                        >
-                          %
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-white/[0.05]">
-                      {standings.map((team, index) => {
-                        const isQualified = index < 2;
-                        return (
-                          <tr
-                            key={team.id}
-                            className="hover:bg-white/[0.03] transition-colors"
-                          >
-                            <td
-                              className={`pl-4 pr-3 py-3 font-medium text-zinc-100 border-l-2 ${
-                                isQualified
-                                  ? "border-l-emerald-500"
-                                  : "border-l-transparent"
-                              }`}
-                            >
-                              <Link
-                                href={`/selecoes/${team.id}`}
-                                className="flex items-center gap-3 group/team"
-                              >
-                                <span
-                                  className={`w-4 text-center text-xs font-semibold tabular-nums ${
-                                    isQualified
-                                      ? "text-emerald-400"
-                                      : "text-zinc-500"
-                                  }`}
-                                >
-                                  {index + 1}
-                                </span>
-                                <img
-                                  src={team.flag_url}
-                                  alt={team.name}
-                                  className="w-6 h-6 rounded-full object-cover shrink-0 border border-white/10"
-                                />
-                                <span className="truncate text-sm text-zinc-100 group-hover/team:text-emerald-400 transition-colors">
-                                  {team.name}
-                                </span>
-                              </Link>
-                            </td>
-
-                            <td className="px-2 py-3 text-center font-bold text-white tabular-nums">
-                              {team.pts}
-                            </td>
-                            <td className="px-2 py-3 text-center text-zinc-400 tabular-nums">
-                              {team.p}
-                            </td>
-                            <td className="px-2 py-3 text-center text-zinc-400 tabular-nums">
-                              {team.v}
-                            </td>
-                            <td className="px-2 py-3 text-center text-zinc-400 tabular-nums">
-                              {team.e}
-                            </td>
-                            <td className="px-2 py-3 text-center text-zinc-400 tabular-nums">
-                              {team.d}
-                            </td>
-                            <td
-                              className={`px-2 py-3 text-center font-medium tabular-nums ${
-                                team.sg > 0
-                                  ? "text-emerald-400"
-                                  : team.sg < 0
-                                  ? "text-rose-400"
-                                  : "text-zinc-400"
-                              }`}
-                            >
-                              {team.sg > 0 ? `+${team.sg}` : team.sg}
-                            </td>
-                            <td className="pl-2 pr-4 py-3 text-center text-xs text-zinc-400 tabular-nums">
-                              {team.perc}
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+                <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded bg-black/15">
+                  Top 2 classificam direto
+                </span>
               </div>
 
-              {/* Round Matches */}
-              <div className="w-full lg:w-[46%] p-4 sm:p-5 flex flex-col justify-between bg-[#121622]">
-                <div className="flex items-center justify-between bg-[#09090B] rounded-lg px-2 py-1.5 mb-4 border border-white/10">
-                  <button
-                    onClick={() => changeRound(group.id, -1)}
-                    disabled={currentRound === 1}
-                    aria-label="Rodada anterior"
-                    className="p-1.5 rounded-md text-zinc-400 hover:text-white hover:bg-white/[0.06] disabled:opacity-30 disabled:hover:bg-transparent transition-colors cursor-pointer disabled:cursor-not-allowed"
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                  </button>
-                  <span className="text-xs font-semibold text-zinc-200 uppercase tracking-wider tabular-nums">
-                    {currentRound}ª Rodada
-                  </span>
-                  <button
-                    onClick={() => changeRound(group.id, 1)}
-                    disabled={currentRound === 3}
-                    aria-label="Próxima rodada"
-                    className="p-1.5 rounded-md text-zinc-400 hover:text-white hover:bg-white/[0.06] disabled:opacity-30 disabled:hover:bg-transparent transition-colors cursor-pointer disabled:cursor-not-allowed"
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
+              <div className="flex flex-col lg:flex-row items-stretch">
+                {/* Standings Table */}
+                <div className="w-full lg:w-[46%] border-b lg:border-b-0 lg:border-r border-white/15 flex flex-col">
+                  <div className="w-full flex-1 overflow-x-auto flex flex-col">
+                    <table className="w-full h-full text-left text-sm border-collapse">
+                      <thead>
+                        <tr className="bg-[#0B1742] text-slate-400 border-b border-white/10 text-[11px] uppercase tracking-wider">
+                          <th className="pl-4 pr-2 py-2.5 font-semibold">
+                            Seleção
+                          </th>
+                          <th
+                            className="px-1.5 py-2.5 text-center font-bold text-white w-8"
+                            title="Pontos"
+                          >
+                            P
+                          </th>
+                          <th
+                            className="px-1.5 py-2.5 text-center font-semibold w-7"
+                            title="Jogos"
+                          >
+                            J
+                          </th>
+                          <th
+                            className="px-1.5 py-2.5 text-center font-semibold w-7"
+                            title="Vitórias"
+                          >
+                            V
+                          </th>
+                          <th
+                            className="px-1.5 py-2.5 text-center font-semibold w-7"
+                            title="Empates"
+                          >
+                            E
+                          </th>
+                          <th
+                            className="px-1.5 py-2.5 text-center font-semibold w-7"
+                            title="Derrotas"
+                          >
+                            D
+                          </th>
+                          <th
+                            className="px-1.5 py-2.5 text-center font-semibold w-8"
+                            title="Saldo de Gols"
+                          >
+                            SG
+                          </th>
+                          <th
+                            className="pl-1.5 pr-3 py-2.5 text-center font-semibold w-11"
+                            title="Aproveitamento"
+                          >
+                            %
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-white/10">
+                        {standings.map((team, index) => {
+                          const isQualified = index < 2;
+                          return (
+                            <tr
+                              key={team.id}
+                              className="hover:bg-white/[0.04] transition-colors"
+                            >
+                              <td
+                                className="pl-3 pr-2 py-4 font-medium text-white border-l-4 max-w-[165px]"
+                                style={{
+                                  borderLeftColor: isQualified
+                                    ? "#00B140"
+                                    : "transparent",
+                                }}
+                              >
+                                <Link
+                                  href={`/selecoes/${team.id}`}
+                                  className="flex items-center gap-2.5 group/team min-w-0"
+                                >
+                                  <span
+                                    className={`w-4 text-center text-xs font-bold tabular-nums shrink-0 ${
+                                      isQualified
+                                        ? "text-[#9CE600]"
+                                        : "text-slate-400"
+                                    }`}
+                                  >
+                                    {index + 1}
+                                  </span>
+                                  <img
+                                    src={team.flag_url}
+                                    alt={team.name}
+                                    className="w-6 h-4 rounded-[3px] object-cover shrink-0 border border-white/20"
+                                  />
+                                  <span className="truncate text-sm font-semibold text-white group-hover/team:text-[#9CE600] transition-colors">
+                                    {team.name}
+                                  </span>
+                                </Link>
+                              </td>
+
+                              <td className="px-1.5 py-4 text-center font-bold text-white tabular-nums">
+                                {team.pts}
+                              </td>
+                              <td className="px-1.5 py-4 text-center text-slate-300 tabular-nums">
+                                {team.p}
+                              </td>
+                              <td className="px-1.5 py-4 text-center text-slate-300 tabular-nums">
+                                {team.v}
+                              </td>
+                              <td className="px-1.5 py-4 text-center text-slate-300 tabular-nums">
+                                {team.e}
+                              </td>
+                              <td className="px-1.5 py-4 text-center text-slate-300 tabular-nums">
+                                {team.d}
+                              </td>
+                              <td
+                                className={`px-1.5 py-4 text-center font-semibold tabular-nums ${
+                                  team.sg > 0
+                                    ? "text-[#9CE600]"
+                                    : team.sg < 0
+                                    ? "text-[#ff6b74]"
+                                    : "text-slate-300"
+                                }`}
+                              >
+                                {team.sg > 0 ? `+${team.sg}` : team.sg}
+                              </td>
+                              <td className="pl-1.5 pr-3 py-4 text-center text-xs text-slate-300 tabular-nums">
+                                {team.perc}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
 
-                <div className="flex flex-col gap-3 flex-1 justify-center">
-                  {roundMatches.map((match) => (
-                    <MatchCard
-                      key={match.id}
-                      match={match}
-                      onScoreChange={handleScoreChange}
-                    />
-                  ))}
+                {/* Round Matches */}
+                <div className="w-full lg:w-[54%] p-4 sm:p-5 flex flex-col justify-between bg-[#0B1742]">
+                  <div className="flex items-center justify-between bg-[#06113C] rounded-lg px-2 py-1.5 mb-4 border border-white/15">
+                    <button
+                      onClick={() => changeRound(group.id, -1)}
+                      disabled={currentRound === 1}
+                      aria-label="Rodada anterior"
+                      className="p-1.5 rounded-md text-slate-300 hover:text-white hover:bg-white/10 disabled:opacity-30 disabled:hover:bg-transparent transition-colors cursor-pointer disabled:cursor-not-allowed"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <span className="font-display text-xs text-white uppercase tracking-widest tabular-nums">
+                      {currentRound}ª Rodada
+                    </span>
+                    <button
+                      onClick={() => changeRound(group.id, 1)}
+                      disabled={currentRound === 3}
+                      aria-label="Próxima rodada"
+                      className="p-1.5 rounded-md text-slate-300 hover:text-white hover:bg-white/10 disabled:opacity-30 disabled:hover:bg-transparent transition-colors cursor-pointer disabled:cursor-not-allowed"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  <div className="flex flex-col gap-3 flex-1 justify-center">
+                    {roundMatches.map((match) => (
+                      <MatchCard
+                        key={match.id}
+                        match={match}
+                        onScoreChange={handleScoreChange}
+                      />
+                    ))}
+                  </div>
                 </div>
               </div>
             </section>

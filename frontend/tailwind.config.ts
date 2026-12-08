@@ -11,10 +11,18 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        "bg-base": "#09090B",
-        surface: "#121622",
-        "surface-elevated": "#171C2B",
-        accent: "#10B981",
+        "wc-navy": "#06113C",
+        "wc-surface": "#0C1B54",
+        "wc-surface-alt": "#0B1742",
+        "wc-royal": "#1D4ED8",
+        "wc-green": "#00B140",
+        "wc-lime": "#9CE600",
+        "wc-red": "#E30613",
+        "wc-cyan": "#00AEEF",
+      },
+      fontFamily: {
+        sans: ["var(--font-inter)", "ui-sans-serif", "system-ui", "sans-serif"],
+        display: ["var(--font-archivo-black)", "ui-sans-serif", "system-ui", "sans-serif"],
       },
     },
   },

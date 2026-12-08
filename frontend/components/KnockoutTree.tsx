@@ -1,5 +1,5 @@
 import React from "react";
-import { Dices, RotateCcw, Share2, Trophy } from "lucide-react";
+import { Check, Dices, RotateCcw, Share2, Trophy } from "lucide-react";
 import MatchCard, { Match } from "./MatchCard";
 
 interface KnockoutTreeProps {
@@ -13,6 +13,7 @@ interface KnockoutTreeProps {
   onSimulateAll?: () => void;
   onClearAll?: () => void;
   onShare?: () => void;
+  copied?: boolean;
 }
 
 export default function KnockoutTree({
@@ -21,6 +22,7 @@ export default function KnockoutTree({
   onSimulateAll,
   onClearAll,
   onShare,
+  copied = false,
 }: KnockoutTreeProps) {
   const r32 = matches
     .filter((m) => m.stage === "ROUND_32")
@@ -40,7 +42,7 @@ export default function KnockoutTree({
 
   if (r32.length === 0) {
     return (
-      <div className="flex justify-center items-center h-64 text-zinc-400 text-sm font-medium">
+      <div className="flex justify-center items-center h-64 text-slate-300 text-sm font-medium">
         Nenhum jogo do mata-mata gerado ainda.
       </div>
     );
@@ -85,11 +87,11 @@ export default function KnockoutTree({
   const rightSF = sf.slice(1, 2);
 
   const renderConnectorsLeft = (count: number) => (
-    <div className="flex flex-col justify-around w-2 py-2">
+    <div className="flex flex-col justify-around w-2.5 py-2">
       {Array.from({ length: Math.max(1, Math.ceil(count)) }).map((_, i) => (
         <div key={i} className="flex-1 flex items-center w-full">
           <svg
-            className="w-full h-1/2 text-white/15 overflow-visible"
+            className="w-full h-1/2 text-white/25 overflow-visible"
             preserveAspectRatio="none"
             viewBox="0 0 100 100"
           >
@@ -107,11 +109,11 @@ export default function KnockoutTree({
   );
 
   const renderConnectorsRight = (count: number) => (
-    <div className="flex flex-col justify-around w-2 py-2">
+    <div className="flex flex-col justify-around w-2.5 py-2">
       {Array.from({ length: Math.max(1, Math.ceil(count)) }).map((_, i) => (
         <div key={i} className="flex-1 flex items-center w-full">
           <svg
-            className="w-full h-1/2 text-white/15 overflow-visible"
+            className="w-full h-1/2 text-white/25 overflow-visible"
             preserveAspectRatio="none"
             viewBox="0 0 100 100"
           >
@@ -136,7 +138,7 @@ export default function KnockoutTree({
   ) => (
     <div className={`flex flex-col justify-around ${width} ${gap} py-4 relative z-10`}>
       {title && (
-        <h3 className="text-center text-zinc-400 font-semibold text-[10px] tracking-widest mb-2 uppercase">
+        <h3 className="text-center font-display text-[#00AEEF] text-[10px] tracking-widest mb-2 uppercase">
           {title}
         </h3>
       )}
@@ -151,7 +153,7 @@ export default function KnockoutTree({
   return (
     <div className="w-full flex flex-col items-center space-y-6">
       <div className="w-full overflow-x-auto custom-scrollbar pb-2">
-        <div className="mx-auto flex flex-row w-max justify-center items-stretch gap-0 px-3 py-2 bg-[#09090B] rounded-xl border border-white/10">
+        <div className="mx-auto flex flex-row w-max justify-center items-stretch gap-0 px-3 py-2 bg-[#06113C] rounded-xl border border-white/15">
           {/* Esquerda */}
           {renderColumn(leftR32, "w-32", "gap-1.5", "16-avos")}
           {renderConnectorsLeft(4)}
@@ -163,30 +165,30 @@ export default function KnockoutTree({
           {renderConnectorsLeft(0.5)}
 
           {/* FINAL CENTRAL */}
-          <div className="flex flex-col justify-center items-center w-40 relative px-2 shrink-0">
+          <div className="flex flex-col justify-center items-center w-44 relative px-2.5 shrink-0">
             {finalWinner ? (
-              <div className="flex flex-col items-center justify-center w-full mb-4 bg-[#121622] border border-amber-500/30 rounded-xl p-3">
-                <div className="relative mb-2">
+              <div className="flex flex-col items-center justify-center w-full mb-4 bg-[#0C1B54] border-2 border-[#9CE600] rounded-xl p-3.5">
+                <div className="relative mb-2.5">
                   <img
                     src={finalWinner.flag_url}
                     alt={finalWinner.name}
-                    className="w-16 h-16 rounded-full border-2 border-amber-400/70 object-cover"
+                    className="w-20 h-14 rounded-md border-2 border-white/30 object-cover"
                   />
-                  <span className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-amber-500 text-zinc-950 flex items-center justify-center">
-                    <Trophy className="w-3.5 h-3.5" strokeWidth={2.25} />
+                  <span className="absolute -bottom-2 -right-2 w-7 h-7 rounded-md bg-[#9CE600] text-[#06113C] flex items-center justify-center">
+                    <Trophy className="w-4 h-4" strokeWidth={2.5} />
                   </span>
                 </div>
-                <span className="text-[10px] font-semibold text-amber-400 uppercase tracking-widest">
-                  Campeão
+                <span className="text-[10px] font-bold text-[#9CE600] uppercase tracking-[0.2em]">
+                  Campeão 2026
                 </span>
-                <h3 className="text-sm font-bold text-white text-center truncate w-full mt-0.5">
+                <h3 className="font-display text-sm uppercase text-white text-center truncate w-full mt-0.5">
                   {finalWinner.name}
                 </h3>
               </div>
             ) : (
-              <div className="flex items-center gap-1.5 mb-3 text-emerald-400">
-                <Trophy className="w-4 h-4" strokeWidth={2} />
-                <h2 className="text-xs font-bold tracking-widest uppercase">
+              <div className="flex items-center gap-1.5 mb-3 px-3 py-1 rounded bg-[#9CE600] text-[#06113C]">
+                <Trophy className="w-3.5 h-3.5" strokeWidth={2.5} />
+                <h2 className="font-display text-xs tracking-widest uppercase">
                   Final
                 </h2>
               </div>
@@ -216,28 +218,41 @@ export default function KnockoutTree({
         {onSimulateAll && (
           <button
             onClick={onSimulateAll}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-sm transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#9CE600] hover:bg-[#b0f522] text-[#06113C] font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer"
           >
-            <Dices className="w-4 h-4" strokeWidth={2} />
+            <Dices className="w-4 h-4" strokeWidth={2.25} />
             <span>Simular Mata-Mata</span>
           </button>
         )}
         {onClearAll && (
           <button
             onClick={onClearAll}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#09090B] hover:bg-rose-500/10 text-zinc-300 hover:text-rose-400 border border-white/10 hover:border-rose-500/30 font-medium text-sm transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#06113C] hover:bg-[#E30613]/15 text-slate-200 hover:text-[#ff6b74] border border-white/15 hover:border-[#E30613]/40 font-semibold text-xs uppercase tracking-wider transition-colors cursor-pointer"
           >
-            <RotateCcw className="w-4 h-4" strokeWidth={1.75} />
+            <RotateCcw className="w-4 h-4" strokeWidth={2} />
             <span>Reiniciar</span>
           </button>
         )}
         {onShare && (
           <button
             onClick={onShare}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#09090B] hover:bg-white/[0.04] text-zinc-200 border border-white/10 font-medium text-sm transition-colors cursor-pointer"
+            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border font-semibold text-xs uppercase tracking-wider transition-colors cursor-pointer ${
+              copied
+                ? "bg-[#00B140]/20 text-[#9CE600] border-[#00B140]/50"
+                : "bg-[#06113C] hover:bg-white/10 text-white border-white/15"
+            }`}
           >
-            <Share2 className="w-4 h-4 text-zinc-400" strokeWidth={1.75} />
-            <span>Compartilhar</span>
+            {copied ? (
+              <>
+                <Check className="w-4 h-4 text-[#00B140]" strokeWidth={2.5} />
+                <span>Link copiado</span>
+              </>
+            ) : (
+              <>
+                <Share2 className="w-4 h-4 text-[#00AEEF]" strokeWidth={2} />
+                <span>Compartilhar</span>
+              </>
+            )}
           </button>
         )}
       </div>

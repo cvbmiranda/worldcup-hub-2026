@@ -181,156 +181,188 @@ export default function RankingPage() {
 
   if (loading)
     return (
-      <div className="flex flex-col justify-center items-center h-64 gap-3 text-zinc-400">
-        <Loader2 className="w-6 h-6 animate-spin text-emerald-500" />
-        <span className="text-sm font-medium">Calculando classificação geral...</span>
+      <div className="flex flex-col justify-center items-center h-64 gap-3 text-slate-300">
+        <Loader2 className="w-6 h-6 animate-spin text-[#9CE600]" />
+        <span className="text-sm font-medium">
+          Calculando classificação geral...
+        </span>
       </div>
     );
 
   return (
-    <div className="pb-12 space-y-8">
+    <div className="pb-12 space-y-6 max-w-5xl mx-auto">
       {/* Page Header */}
-      <div className="pb-6 border-b border-white/10">
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+      <div className="pb-5 border-b border-white/15">
+        <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#00AEEF] block mb-1">
+          Classificação Consolidada
+        </span>
+        <h1 className="font-display text-3xl sm:text-4xl uppercase tracking-tight text-white">
           Ranking Geral
         </h1>
-        <p className="text-sm text-zinc-400 mt-1">
-          Classificação consolidada das 48 seleções por fase alcançada, pontos e saldo de gols.
+        <p className="text-sm text-slate-300 mt-1.5">
+          Desempenho consolidado das 48 seleções por fase alcançada, pontos e
+          saldo de gols.
         </p>
       </div>
 
       {/* Ranking Table */}
-      <div className="bg-[#121622] rounded-xl overflow-hidden border border-white/10">
+      <div className="bg-[#0C1B54] rounded-xl overflow-hidden border border-white/15">
+        <div className="grid grid-cols-5 h-1 w-full">
+          <div className="bg-[#1D4ED8]" />
+          <div className="bg-[#00AEEF]" />
+          <div className="bg-[#00B140]" />
+          <div className="bg-[#9CE600]" />
+          <div className="bg-[#E30613]" />
+        </div>
+
         <div className="overflow-x-auto w-full">
-          <table className="w-full min-w-max text-left text-sm border-collapse">
+          <table className="w-full text-left text-sm border-collapse">
             <thead>
-              <tr className="bg-[#0E121B] text-zinc-500 border-b border-white/10 text-[11px] uppercase tracking-wider">
-                <th className="px-4 py-3.5 font-semibold text-center w-16">
+              <tr className="bg-[#0B1742] text-slate-400 border-b border-white/15 text-[11px] uppercase tracking-wider">
+                <th className="px-3 py-3 font-semibold text-center w-14">
                   Pos
                 </th>
-                <th className="px-4 py-3.5 font-semibold">Seleção</th>
-                <th className="px-4 py-3.5 font-semibold text-center">
+                <th className="px-3 py-3 font-semibold w-56">Seleção</th>
+                <th className="px-3 py-3 font-semibold text-left w-40">
                   Fase Alcançada
                 </th>
                 <th
-                  className="px-4 py-3.5 text-center font-semibold text-zinc-200"
+                  className="px-2.5 py-3 text-center font-bold text-white w-12"
                   title="Pontos"
                 >
                   Pts
                 </th>
-                <th className="px-3 py-3.5 text-center font-semibold" title="Jogos">
+                <th className="px-2 py-3 text-center font-semibold w-10" title="Jogos">
                   J
                 </th>
-                <th className="px-3 py-3.5 text-center font-semibold" title="Vitórias">
+                <th
+                  className="px-2 py-3 text-center font-semibold w-10"
+                  title="Vitórias"
+                >
                   V
                 </th>
-                <th className="px-3 py-3.5 text-center font-semibold" title="Empates">
+                <th
+                  className="px-2 py-3 text-center font-semibold w-10"
+                  title="Empates"
+                >
                   E
                 </th>
-                <th className="px-3 py-3.5 text-center font-semibold" title="Derrotas">
+                <th
+                  className="px-2 py-3 text-center font-semibold w-10"
+                  title="Derrotas"
+                >
                   D
                 </th>
-                <th className="px-3 py-3.5 text-center font-semibold" title="Gols Pró">
+                <th
+                  className="px-2 py-3 text-center font-semibold w-11"
+                  title="Gols Pró"
+                >
                   GP
                 </th>
-                <th className="px-3 py-3.5 text-center font-semibold" title="Gols Contra">
+                <th
+                  className="px-2 py-3 text-center font-semibold w-11"
+                  title="Gols Contra"
+                >
                   GC
                 </th>
-                <th className="px-4 py-3.5 text-center font-semibold" title="Saldo de Gols">
+                <th
+                  className="px-3 py-3 text-center font-semibold w-12"
+                  title="Saldo de Gols"
+                >
                   SG
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/[0.05]">
+            <tbody className="divide-y divide-white/10">
               {ranking.map((team, index) => {
                 const isChampion = index === 0 && team.stageLevel === 7;
                 const posColor =
                   index === 0
-                    ? "text-amber-400 font-bold"
+                    ? "text-[#9CE600] font-display"
                     : index === 1
-                    ? "text-zinc-200 font-bold"
+                    ? "text-[#00AEEF] font-display"
                     : index === 2
-                    ? "text-amber-600 font-bold"
-                    : "text-zinc-500 font-medium";
+                    ? "text-white font-display"
+                    : "text-slate-400 font-semibold";
 
                 return (
                   <tr
                     key={team.id}
-                    className={`hover:bg-white/[0.03] transition-colors ${
-                      isChampion ? "bg-amber-500/[0.04]" : ""
+                    className={`hover:bg-white/[0.04] transition-colors ${
+                      isChampion ? "bg-[#9CE600]/[0.06]" : ""
                     }`}
                   >
-                    <td className="px-4 py-3 text-center tabular-nums">
-                      <span className={`text-sm ${posColor}`}>
+                    <td className="px-3 py-2.5 text-center tabular-nums">
+                      <span className={`text-xs sm:text-sm ${posColor}`}>
                         {index + 1}º
                       </span>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-3 py-2.5">
                       <Link
                         href={`/selecoes/${team.id}`}
-                        className="flex items-center gap-3 group"
+                        className="flex items-center gap-2.5 group"
                       >
                         <img
                           src={team.flag_url}
                           alt={team.name}
-                          className="w-7 h-7 rounded-full object-cover shrink-0 border border-white/10"
+                          className="w-6 h-4 rounded-[3px] object-cover shrink-0 border border-white/20"
                         />
                         <span
-                          className={`text-sm font-medium truncate group-hover:text-emerald-400 transition-colors ${
-                            isChampion ? "text-white font-semibold" : "text-zinc-100"
+                          className={`text-sm font-semibold truncate group-hover:text-[#9CE600] transition-colors ${
+                            isChampion ? "text-white" : "text-slate-100"
                           }`}
                         >
                           {team.name}
                         </span>
                         {isChampion && (
                           <Trophy
-                            className="w-3.5 h-3.5 text-amber-400 shrink-0"
-                            strokeWidth={2}
+                            className="w-3.5 h-3.5 text-[#9CE600] shrink-0"
+                            strokeWidth={2.25}
                           />
                         )}
                       </Link>
                     </td>
-                    <td className="px-4 py-3 text-center">
+                    <td className="px-3 py-2.5 text-left">
                       <span
-                        className={`inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium border ${
+                        className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold border whitespace-nowrap ${
                           team.stageLevel === 7
-                            ? "bg-amber-500/10 text-amber-400 border-amber-500/20"
+                            ? "bg-[#9CE600] text-[#06113C] border-[#9CE600]"
                             : team.stageLevel >= 2
-                            ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
-                            : "bg-[#09090B] text-zinc-400 border-white/10"
+                            ? "bg-[#00AEEF]/15 text-[#00AEEF] border-[#00AEEF]/35"
+                            : "bg-[#06113C] text-slate-300 border-white/15"
                         }`}
                       >
                         {team.stageName}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-center font-bold text-white tabular-nums">
+                    <td className="px-2.5 py-2.5 text-center font-bold text-white tabular-nums">
                       {team.pts}
                     </td>
-                    <td className="px-3 py-3 text-center text-zinc-400 tabular-nums">
+                    <td className="px-2 py-2.5 text-center text-slate-300 tabular-nums">
                       {team.p}
                     </td>
-                    <td className="px-3 py-3 text-center text-zinc-400 tabular-nums">
+                    <td className="px-2 py-2.5 text-center text-slate-300 tabular-nums">
                       {team.v}
                     </td>
-                    <td className="px-3 py-3 text-center text-zinc-400 tabular-nums">
+                    <td className="px-2 py-2.5 text-center text-slate-300 tabular-nums">
                       {team.e}
                     </td>
-                    <td className="px-3 py-3 text-center text-zinc-400 tabular-nums">
+                    <td className="px-2 py-2.5 text-center text-slate-300 tabular-nums">
                       {team.d}
                     </td>
-                    <td className="px-3 py-3 text-center text-zinc-400 tabular-nums">
+                    <td className="px-2 py-2.5 text-center text-slate-300 tabular-nums">
                       {team.gp}
                     </td>
-                    <td className="px-3 py-3 text-center text-zinc-400 tabular-nums">
+                    <td className="px-2 py-2.5 text-center text-slate-300 tabular-nums">
                       {team.gc}
                     </td>
                     <td
-                      className={`px-4 py-3 text-center font-semibold tabular-nums ${
+                      className={`px-3 py-2.5 text-center font-bold tabular-nums ${
                         team.sg > 0
-                          ? "text-emerald-400"
+                          ? "text-[#9CE600]"
                           : team.sg < 0
-                          ? "text-rose-400"
-                          : "text-zinc-400"
+                          ? "text-[#ff6b74]"
+                          : "text-slate-300"
                       }`}
                     >
                       {team.sg > 0 ? `+${team.sg}` : team.sg}
