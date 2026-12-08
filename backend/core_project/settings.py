@@ -1,4 +1,5 @@
 import os
+from datetime import timedelta
 import dj_database_url
 from pathlib import Path
 
@@ -97,3 +98,19 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Libera o Next.js para consumir a API
 CORS_ALLOW_ALL_ORIGINS = True
+
+# Django REST Framework + SimpleJWT (V3.0)
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': (
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+    ),
+    'DEFAULT_PERMISSION_CLASSES': (
+        'rest_framework.permissions.AllowAny',
+    ),
+}
+
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': timedelta(hours=1),
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=7),
+    'AUTH_HEADER_TYPES': ('Bearer',),
+}

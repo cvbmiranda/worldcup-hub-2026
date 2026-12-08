@@ -1,3 +1,5 @@
+import secrets
+import string
 from django.db import models
 from django.contrib.auth.models import AbstractUser
 from django.core.exceptions import ValidationError
@@ -241,3 +243,41 @@ class ScoreHistory(models.Model):
 
     def __str__(self):
         return f"{self.user} - {self.points} pts ({self.round})"
+
+
+# =========================
+# SAVED SIMULATION (V3.0)
+# =========================
+def generate_share_code(length=8):
+    alphabet = string.ascii_letters + string.digits
+    return ''.join(secrets.choice(alphabet) for _ in range(length))
+
+
+class SavedSimulation(models.Model):
+    user = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name="simulations"
+    )
+    share_code = models.CharField(
+        max_length=12, unique=True, db_index=True, blank=True
+    )
+    title = models.CharField(max_length=120)
+    champion_name = models.CharField(max_length=100, blank=True, default="")
+    runner_up_name = models.CharField(max_length=100, blank=True, default="")
+    payload = models.JSONField(default=dict, blank=True)
+    is_public = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def save(self, *args, **kwargs):
+        if not self.share_code:
+            code = generate_share_code(8)
+            while SavedSimulation.objects.filter(share_code=code).exists():
+                code = generate_share_code(8)
+            self.share_code = code
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.title} ({self.share_code}) - {self.user.username}"

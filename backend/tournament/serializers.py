@@ -1,5 +1,8 @@
+from django.contrib.auth import get_user_model
 from rest_framework import serializers
-from .models import Team, Group, Match, Player, TeamIntel
+from .models import Team, Group, Match, Player, TeamIntel, SavedSimulation
+
+User = get_user_model()
 
 class PlayerSerializer(serializers.ModelSerializer):
     position_display = serializers.CharField(source='get_position_display', read_only=True)
@@ -60,3 +63,85 @@ class MatchSerializer(serializers.ModelSerializer):
             'score1', 'score2', 'penalties_score1', 'penalties_score2', 
             'match_date_utc', 'stadium_name', 'stage', 'group', 'played'
         ]
+
+
+class UserSummarySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ['id', 'username', 'email']
+
+
+class RegisterSerializer(serializers.Serializer):
+    username = serializers.CharField(max_length=150)
+    email = serializers.EmailField()
+    password = serializers.CharField(write_only=True, min_length=6)
+
+    def validate_username(self, value):
+        cleaned = value.strip()
+        if not cleaned:
+            raise serializers.ValidationError("Nome de usuário inválido.")
+        if User.objects.filter(username__iexact=cleaned).exists():
+            raise serializers.ValidationError("Este nome de usuário já está em uso.")
+        return cleaned
+
+    def validate_email(self, value):
+        cleaned = value.strip().lower()
+        if User.objects.filter(email__iexact=cleaned).exists():
+            raise serializers.ValidationError("Este e-mail já está cadastrado.")
+        return cleaned
+
+    def create(self, validated_data):
+        return User.objects.create_user(
+            username=validated_data['username'],
+            email=validated_data['email'],
+            password=validated_data['password'],
+        )
+
+
+class LoginSerializer(serializers.Serializer):
+    username = serializers.CharField(required=False, allow_blank=True)
+    email = serializers.EmailField(required=False, allow_blank=True)
+    password = serializers.CharField(write_only=True)
+
+    def validate(self, attrs):
+        identifier = (attrs.get('username') or attrs.get('email') or '').strip()
+        password = attrs.get('password') or ''
+
+        if not identifier or not password:
+            raise serializers.ValidationError(
+                {"detail": "Informe usuário/e-mail e senha."}
+            )
+
+        user = (
+            User.objects.filter(email__iexact=identifier).first()
+            or User.objects.filter(username__iexact=identifier).first()
+        )
+        if not user or not user.check_password(password) or not user.is_active:
+            raise serializers.ValidationError(
+                {"detail": "Credenciais inválidas."}
+            )
+
+        attrs['user'] = user
+        return attrs
+
+
+class SavedSimulationSerializer(serializers.ModelSerializer):
+    owner_username = serializers.CharField(source='user.username', read_only=True)
+    title = serializers.CharField(max_length=120, required=False, default="Meu Palpite Copa 26")
+    payload = serializers.JSONField(required=False)
+
+    class Meta:
+        model = SavedSimulation
+        fields = [
+            'id',
+            'share_code',
+            'owner_username',
+            'title',
+            'champion_name',
+            'runner_up_name',
+            'payload',
+            'is_public',
+            'created_at',
+            'updated_at',
+        ]
+        read_only_fields = ['id', 'share_code', 'owner_username', 'created_at', 'updated_at']
