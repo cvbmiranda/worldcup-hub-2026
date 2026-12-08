@@ -27,8 +27,12 @@ Simulador **Full-Stack interativo** e **Hub de Inteligência Tática** (projeto 
   - Simulação aleatória ponderada pela força das seleções e limpeza em lote via endpoint atômico (`PATCH /api/matches/bulk-update/`).
 
 - **Simulador de Mata-Mata (`/simulador`)**
-  - Geração automática da árvore de 31 partidas (16-avos, Oitavas, Quartas, Semifinal e Final) considerando os 2 primeiros de cada grupo e os 8 melhores terceiros colocados.
-  - Suporte a disputas por pênaltis em caso de empate, auto-preenchimento da fase de grupos, simulação completa do mata-mata e **compartilhamento real** do resultado (Web Share API no mobile + cópia para área de transferência no desktop).
+  - Geração automática da árvore de 31 partidas (16-avos, Oitavas, Quartas, Semifinal e Final) com datas, horários e estádios reais do calendário de 2026 (28/06 a 19/07), considerando os 2 primeiros de cada grupo e os 8 melhores terceiros colocados.
+  - Simulação probabilística ponderada pela força das seleções (distribuição de Poisson + disputa de pênaltis realista), auto-preenchimento da fase de grupos, salvamento de chaveamentos e **compartilhamento real** (Web Share API no mobile + área de transferência no desktop).
+
+- **Contas de Usuário (JWT) & Simulações Salvas (`/entrar`, `/minhas-simulacoes` e `/simulacao/[code]`)**
+  - Autenticação completa via JWT (`djangorestframework-simplejwt`) com renovação automática de token no Axios e preservação do modo visitante em todas as rotas públicas.
+  - Persistência de simulações por usuário com geração de link permanente (`/simulacao/<share_code>`), controle de visibilidade (`Pública` ou `Privada`), painel **Minhas Simulações** e visualização pública somente-leitura.
 
 - **Ranking Geral (`/ranking`)**
   - Classificação consolidada das 48 seleções por fase alcançada, pontos, saldo de gols e gols pró.
@@ -54,7 +58,7 @@ Simulador **Full-Stack interativo** e **Hub de Inteligência Tática** (projeto 
 
 ### Backend
 - Python 3 + Django 6
-- Django REST Framework
+- Django REST Framework + SimpleJWT (`djangorestframework-simplejwt`)
 - PostgreSQL (Supabase em produção / SQLite ou Docker em desenvolvimento)
 - WhiteNoise + Gunicorn
 
@@ -127,6 +131,12 @@ NEXT_PUBLIC_API_URL=https://sua-api.onrender.com
 | Método | Endpoint | Descrição |
 | :--- | :--- | :--- |
 | `GET` | `/api/health/` | Healthcheck leve (`{"status": "ok"}`, sem acesso ao banco) |
+| `POST` | `/api/auth/register/` | Cria conta de usuário e retorna tokens JWT (`access` e `refresh`) |
+| `POST` | `/api/auth/login/` | Autentica por usuário ou e-mail e retorna tokens JWT |
+| `POST` | `/api/auth/refresh/` | Renova o token de acesso JWT |
+| `GET` | `/api/auth/me/` | Retorna os dados do usuário autenticado |
+| `GET` / `POST` | `/api/simulations/` | Lista ou salva simulações do usuário autenticado (com snapshot automático) |
+| `GET` / `DELETE` | `/api/simulations/<share_code>/` | Visualiza simulação pública (ou própria) / exclui simulação do dono |
 | `GET` | `/api/groups/` | Lista os 12 grupos com suas seleções |
 | `GET` | `/api/matches/` | Lista todas as partidas (grupos e mata-mata) |
 | `PATCH` | `/api/matches/<id>/` | Atualiza placar/pênaltis de uma partida e recalcula classificação |
@@ -141,14 +151,16 @@ NEXT_PUBLIC_API_URL=https://sua-api.onrender.com
 
 ## Roadmap
 
-- [x] Modelagem relacional de Torneio, Grupos, Seleções, Partidas, Classificação, Convocados e Inteligência Tática
+- [x] Modelagem relacional de Torneio, Grupos, Seleções, Partidas, Classificação, Convocados, Inteligência Tática e Simulações Salvas
 - [x] Fase de grupos completa com 12 grupos, 72 partidas e cálculo em tempo real
-- [x] Chaveamento automático e árvore visual do mata-mata (*Knockout Tree*) com suporte a pênaltis
+- [x] Chaveamento automático com datas/horários reais (28/06–19/07/2026) e árvore visual do mata-mata (*Knockout Tree*)
+- [x] Motor probabilístico de Poisson ponderado pela força (`strength`) nos grupos e mata-mata
+- [x] Autenticação JWT (SimpleJWT + Axios refresh interceptor), painel Minhas Simulações e links públicos (`/simulacao/[code]`)
 - [x] Compartilhamento real do resumo do chaveamento (Web Share API + área de transferência)
 - [x] Atualização em lote atômica de placares (`PATCH /api/matches/bulk-update/`)
 - [x] Identidade visual inspirada na Copa 2026 com `Archivo Black` + `Inter` e `lucide-react`
 - [x] Núcleo de Inteligência Tática e convocados pré-Copa (corte: 10/06/2026) para todas as 48 seleções
-- [x] Infraestrutura de produção (Render + Supabase + Vercel), healthcheck `/api/health/`, seeds idempotentes e CI
+- [x] Infraestrutura de produção (Render + Supabase + Vercel), healthcheck `/api/health/`, seeds idempotentes e CI (17 testes backend)
 - [ ] Ranking de artilheiros e estatísticas avançadas por partida
 - [ ] Sistema de bolão entre usuários com histórico de pontuação
 
