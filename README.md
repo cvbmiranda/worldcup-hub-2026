@@ -1,190 +1,143 @@
-# ⚽ WorldCup Hub 2026
+# WorldCup Hub 2026 — WE ARE 26
 
-Um simulador **Full-Stack interativo** para a **Copa do Mundo FIFA 2026**, com suporte ao novo formato de **48 seleções divididas em 12 grupos**. O sistema permite visualizar o chaveamento oficial, inserir resultados das partidas e calcular a tabela de classificação dinamicamente em tempo real.
-
----
-
-# 🚀 Funcionalidades
-
-- ✅ **Fase de Grupos Completa**
-  - Visualização dos 12 grupos oficiais (A ao L) com as seleções e repescagens definidas de acordo com o sorteio final.
-
-- ✅ **Tabela de Classificação Dinâmica**
-  - Cálculo automático de:
-    - Pontos
-    - Vitórias
-    - Empates
-    - Derrotas
-    - Saldo de Gols
-  - Atualização em tempo real conforme os placares são inseridos no frontend.
-
-- ✅ **Bandeiras Dinâmicas**
-  - Integração com a FlagsAPI para renderização precisa utilizando o padrão ISO de 2 letras.
-
-- ✅ **Algoritmo de Cruzamento**
-  - Geração automática das 72 partidas da fase de grupos utilizando matemática combinatória (*Round-Robin*).
-
-- ✅ **Atributo de Força**
-  - Base de dados preparada com pesos estatísticos baseados no ranking real das seleções para futuras simulações probabilísticas.
+Simulador **Full-Stack interativo** e **Hub de Inteligência Tática** para a **Copa do Mundo FIFA 2026**, com suporte completo ao novo formato de **48 seleções divididas em 12 grupos (A ao L)**, chaveamento eliminatório a partir dos 16-avos de final e dossiês pré-Copa das seleções (data de corte: **10 de junho de 2026**).
 
 ---
 
-# 🛠️ Tecnologias Utilizadas
+## Funcionalidades
 
-## Frontend
+- **Identidade Visual Oficial FIFA 2026 ("WE ARE 26")**
+  - Interface limpa em azul-marinho profundo (`#06113C`), faixas cromáticas por grupo, tipografia display geométrica (`Archivo Black` + `Inter` com `tabular-nums`), ícones `lucide-react` e emblema `<WorldCupLogo />` customizado.
 
-- Next.js (App Router)
-- TypeScript
-- Tailwind CSS
+- **Fase de Grupos Completa (`/grupos`)**
+  - Visualização dos 12 grupos oficiais (A ao L) com os 72 jogos da fase de grupos organizados por rodada.
+  - Cálculo dinâmico em tempo real de pontos, jogos, vitórias, empates, derrotas, saldo de gols e aproveitamento.
+  - Simulação aleatória ponderada pela força das seleções e limpeza em lote via endpoint atômico (`PATCH /api/matches/bulk-update/`).
+
+- **Simulador de Mata-Mata (`/simulador`)**
+  - Geração automática da árvore oficial de 31 partidas (16-avos, Oitavas, Quartas, Semifinal e Final) considerando os 2 primeiros de cada grupo e os 8 melhores terceiros colocados.
+  - Suporte a disputas por pênaltis em caso de empate, auto-preenchimento da fase de grupos, simulação completa do mata-mata e **compartilhamento real** do resultado (Web Share API no mobile + cópia para área de transferência no desktop).
+
+- **Ranking Geral (`/ranking`)**
+  - Classificação consolidada das 48 seleções por fase alcançada, pontos, saldo de gols e gols pró.
+
+- **Hub de Seleções & Inteligência Tática (`/selecoes` e `/selecoes/[id]`)**
+  - Base atualizada para a véspera da abertura (**10/06/2026**) com os 48 técnicos oficiais, Ranking FIFA pré-Copa, esquemas táticos, retrospecto, pontos fortes, vulnerabilidades, termômetro da imprensa e boletim médico.
+  - Lista de convocados verificados (incluindo os 26 convocados do Brasil sob Carlo Ancelotti e principais atletas das demais 47 seleções), busca por jogador/clube, filtro por setor e atualização do panorama tático.
+
+- **Infraestrutura Pronta para Produção (Render + Supabase + Vercel)**
+  - Endpoint leve de healthcheck em `GET /api/health/` (HTTP 200 sem consulta ao banco).
+  - Comandos de seed idempotentes (`seed_db` e `seed_tactical_data`) com suporte à flag `--force` para atualização controlada sem risco de sobrescrita acidental em deploys.
+
+---
+
+## Tecnologias Utilizadas
+
+### Frontend
+- Next.js 16 (App Router + Turbopack)
+- React 19 + TypeScript
+- Tailwind CSS v4
+- `lucide-react`
 - Axios
 
-## Backend
-
-- Python 3
-- Django
+### Backend
+- Python 3 + Django 6
 - Django REST Framework
-- PostgreSQL
-- Docker
+- PostgreSQL (Supabase em produção / SQLite ou Docker em desenvolvimento)
+- WhiteNoise + Gunicorn
 
 ---
 
-# 📦 Como Rodar o Projeto Localmente
+## Como Rodar o Projeto Localmente
 
-## 📋 Pré-requisitos
-
-Certifique-se de ter instalado em sua máquina:
-
+### Pré-requisitos
 - Node.js (v18+)
 - Python (v3.10+)
-- Docker
-- Docker Compose
+- Docker e Docker Compose (opcional, caso prefira PostgreSQL local)
 
----
-
-# 1️⃣ Clonando o Repositório
-
-Execute no terminal:
+### 1. Clonar o repositório
 
 ```bash
-git clone https://github.com/SEU-USUARIO/worldcup-hub-2026.git
-
+git clone https://github.com/cvbmiranda/worldcup-hub-2026.git
 cd worldcup-hub-2026
 ```
 
----
-
-# 2️⃣ Subindo o Banco de Dados
-
-Na raiz do projeto, onde está localizado o `docker-compose.yml`, execute:
-
-```bash
-docker compose up -d
-```
-
----
-
-# 3️⃣ Configurando o Backend (Django)
-
-Acesse a pasta do backend:
+### 2. Configurar e iniciar o Backend (Django)
 
 ```bash
 cd backend
-```
-
-Crie e ative o ambiente virtual:
-
-```bash
 python3 -m venv venv
-
 source venv/bin/activate
-```
-
-Instale as dependências:
-
-```bash
 pip install -r requirements.txt
-```
-
-Execute as migrações e popule o banco:
-
-```bash
 python manage.py migrate
-
 python manage.py seed_db
-```
-
-Inicie o servidor Django:
-
-```bash
+python manage.py seed_tactical_data
 python manage.py runserver
 ```
 
-O backend ficará disponível em:
+> **Dica:** os comandos `seed_db` e `seed_tactical_data` são idempotentes por padrão. Para forçar a recriação/atualização dos dados (localmente ou no Supabase), passe a flag `--force`:
+> ```bash
+> python manage.py seed_tactical_data --force
+> ```
 
-```txt
-http://localhost:8000
+O backend ficará disponível em `http://localhost:8000` (healthcheck em `http://localhost:8000/api/health/`).
+
+Para rodar a suíte de testes do backend:
+
+```bash
+python manage.py test
 ```
 
----
+### 3. Configurar e iniciar o Frontend (Next.js)
 
-# 4️⃣ Configurando o Frontend (Next.js)
-
-Abra um novo terminal e execute:
+Em um novo terminal:
 
 ```bash
 cd frontend
-
 npm install
-
 npm run dev
 ```
 
-O frontend ficará disponível em:
-
-```txt
-http://localhost:3000
-```
+O frontend ficará disponível em `http://localhost:3000`.
 
 ---
 
-# 🗺️ Roadmap de Desenvolvimento
+## Principais Endpoints da API
 
-- [x] CRUD e modelagem de dados de Seleções e Grupos
-- [x] Renderização visual da fase de grupos integrada com API de bandeiras
-- [x] Motor de estado derivado em React para cálculo automático da classificação
-- [x] Persistência de placares via API REST (POST/PUT)
-- [x] Implementação do chaveamento automático do mata-mata
-- [x] Árvore visual do mata-mata (*Knockout Tree*)
-- [x] Refatoração avançada de UI/UX (Dark Mode de alta densidade e responsividade no mata-mata)
-- [x] Configuração DevOps e infraestrutura para deploy em produção (Render/Vercel)
-- [x] **Núcleo de Inteligência Tática Individualizada por País**
-  - Mapeamento relacional de convocados (atletas, clubes, posições, capitães, estrelas e status físico)
-  - Módulo de Análise Híbrida (Mídia + IA) com retrospecto, pontos fortes, vulnerabilidades táticas, termômetro da imprensa e boletim médico
-  - Hub visual interativo de seleções com busca dinâmica, filtros por grupo e regeneração de análise por IA
-- [ ] Sistema de simulação automática da Copa baseado em estatísticas e fator sorte
-
+| Método | Endpoint | Descrição |
+| :--- | :--- | :--- |
+| `GET` | `/api/health/` | Healthcheck leve (`{"status": "ok"}`, sem acesso ao banco) |
+| `GET` | `/api/groups/` | Lista os 12 grupos oficiais com suas seleções |
+| `GET` | `/api/matches/` | Lista todas as partidas (grupos e mata-mata) |
+| `PATCH` | `/api/matches/<id>/` | Atualiza placar/pênaltis de uma partida e recalcula classificação |
+| `PATCH` | `/api/matches/bulk-update/` | Atualiza múltiplas partidas em uma única transação atômica |
+| `POST` | `/api/generate-knockout/` | Gera o chaveamento oficial dos 16-avos até a Final |
+| `POST` | `/api/simulate-knockout/` | Simula todas as fases do mata-mata até o campeão |
+| `GET` | `/api/tactical-hub/` | Retorna o hub tático das 48 seleções |
+| `GET` | `/api/teams/<id>/` | Detalhes completos, convocados e dossiê tático da seleção |
+| `POST` | `/api/teams/<id>/generate-intel/` | Atualiza o panorama tático da seleção |
 
 ---
 
-# 📸 Futuras Funcionalidades
+## Roadmap
 
-- Simulação automática de partidas
-- Estatísticas avançadas
-- Ranking de artilheiros
-- Histórico de confrontos
-- Sistema de probabilidades
+- [x] Modelagem relacional de Torneio, Grupos, Seleções, Partidas, Classificação, Convocados e Inteligência Tática
+- [x] Fase de grupos completa com 12 grupos, 72 partidas e cálculo em tempo real
+- [x] Chaveamento automático e árvore visual do mata-mata (*Knockout Tree*) com suporte a pênaltis
+- [x] Compartilhamento real do resumo do chaveamento (Web Share API + área de transferência)
+- [x] Atualização em lote atômica de placares (`PATCH /api/matches/bulk-update/`)
+- [x] Identidade visual oficial FIFA 2026 ("WE ARE 26") com `Archivo Black` + `Inter` e `lucide-react`
+- [x] Núcleo de Inteligência Tática e convocados pré-Copa (corte: 10/06/2026) para todas as 48 seleções
+- [x] Infraestrutura de produção (Render + Supabase + Vercel), healthcheck `/api/health/`, seeds idempotentes e CI
+- [ ] Ranking de artilheiros e estatísticas avançadas por partida
+- [ ] Sistema de bolão entre usuários com histórico de pontuação
 
 ---
 
-# 👨‍💻 Autor
+## Autor
 
 Desenvolvido por **Caio Vilas Boas Miranda**  
 Estudante de Engenharia de Software na Universidade de Brasília (**UnB**).
 
-## 🔗 Contatos
-
 - LinkedIn: https://www.linkedin.com/in/caio-vilas-boas-miranda-637439271
 - GitHub: https://github.com/cvbmiranda
-
----
-```
