@@ -109,3 +109,7 @@ class Command(BaseCommand):
             match_id += 1
 
         self.stdout.write(self.style.SUCCESS("✅ Sucesso! O Calendário exato de 72 jogos foi criado e mapeado nos estádios oficiais."))
+        
+        # Popula convocados e inteligência tática com IA para todas as 48 seleções
+        from django.core.management import call_command
+        call_command('seed_tactical_data')

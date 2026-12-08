@@ -1,9 +1,18 @@
 from django.urls import path
-from .views import GroupListView, TeamListView, MatchListView, MatchUpdateView, GenerateKnockoutView, SimulateKnockoutView
+from .views import (
+    GroupListView, TeamListView, TeamDetailView, PlayerListView,
+    GenerateTeamIntelView, TacticalHubView,
+    MatchListView, MatchUpdateView, GenerateKnockoutView, SimulateKnockoutView
+)
 
 urlpatterns = [
     path('groups/', GroupListView.as_view(), name='group-list'),
     path('teams/', TeamListView.as_view(), name='team-list'),
+    path('teams/<int:pk>/', TeamDetailView.as_view(), name='team-detail'),
+    path('teams/<int:team_id>/players/', PlayerListView.as_view(), name='team-players'),
+    path('teams/<int:team_id>/generate-intel/', GenerateTeamIntelView.as_view(), name='team-generate-intel'),
+    path('tactical-hub/', TacticalHubView.as_view(), name='tactical-hub'),
+    path('players/', PlayerListView.as_view(), name='player-list'),
     path('matches/', MatchListView.as_view(), name='match-list'),
     path('matches/<int:pk>/', MatchUpdateView.as_view(), name='match-update'),
     path('generate-knockout/', GenerateKnockoutView.as_view(), name='generate-knockout'),

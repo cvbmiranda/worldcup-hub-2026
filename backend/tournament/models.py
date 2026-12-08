@@ -44,6 +44,62 @@ class Team(models.Model):
         return self.name
 
 # =========================
+# PLAYER / CONVOCADO
+# =========================
+class Player(models.Model):
+    class Position(models.TextChoices):
+        GOALKEEPER = "GK", "Goleiro"
+        DEFENDER = "DEF", "Defensor"
+        MIDFIELDER = "MID", "Meio-campista"
+        FORWARD = "FWD", "Atacante"
+
+    class InjuryStatus(models.TextChoices):
+        FIT = "FIT", "Apto"
+        DOUBT = "DOUBT", "Dúvida"
+        INJURED = "INJURED", "Lesionado"
+        SUSPENDED = "SUSPENDED", "Suspenso"
+
+    team = models.ForeignKey(Team, on_delete=models.CASCADE, related_name="players")
+    name = models.CharField(max_length=100)
+    position = models.CharField(max_length=10, choices=Position.choices, default=Position.MIDFIELDER)
+    number = models.IntegerField(null=True, blank=True)
+    club = models.CharField(max_length=100, blank=True)
+    age = models.IntegerField(null=True, blank=True)
+    is_captain = models.BooleanField(default=False)
+    is_key_player = models.BooleanField(default=False)
+    photo_url = models.URLField(blank=True, null=True)
+    injury_status = models.CharField(max_length=15, choices=InjuryStatus.choices, default=InjuryStatus.FIT)
+    injury_notes = models.CharField(max_length=255, blank=True, default="")
+
+    class Meta:
+        ordering = ['position', 'number', 'name']
+
+    def __str__(self):
+        return f"{self.name} ({self.team.name}) - #{self.number}"
+
+# =========================
+# TEAM INTEL & TACTICAL REPORT (Híbrido Mídia + IA)
+# =========================
+class TeamIntel(models.Model):
+    team = models.OneToOneField(Team, on_delete=models.CASCADE, related_name="intel")
+    coach = models.CharField(max_length=100, blank=True)
+    formation = models.CharField(max_length=20, default="4-3-3")
+    fifa_ranking = models.IntegerField(default=1)
+    recent_form = models.CharField(max_length=50, blank=True, help_text="Ex: V-V-E-V-D")
+    tactical_style = models.CharField(max_length=150, blank=True)
+    strengths = models.JSONField(default=list, blank=True)
+    weaknesses = models.JSONField(default=list, blank=True)
+    key_injuries_summary = models.TextField(blank=True, default="")
+    media_sentiment = models.CharField(max_length=100, default="Favorito ao Título")
+    media_sources = models.JSONField(default=list, blank=True)
+    press_summary = models.TextField(blank=True, default="")
+    ai_analysis = models.TextField(blank=True, default="")
+    last_updated = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Intel & Tática: {self.team.name}"
+
+# =========================
 # MATCH
 # =========================
 class Match(models.Model):

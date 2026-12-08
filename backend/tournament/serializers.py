@@ -1,10 +1,43 @@
 from rest_framework import serializers
-from .models import Team, Group, Match
+from .models import Team, Group, Match, Player, TeamIntel
+
+class PlayerSerializer(serializers.ModelSerializer):
+    position_display = serializers.CharField(source='get_position_display', read_only=True)
+    injury_status_display = serializers.CharField(source='get_injury_status_display', read_only=True)
+
+    class Meta:
+        model = Player
+        fields = [
+            'id', 'name', 'position', 'position_display', 'number', 
+            'club', 'age', 'is_captain', 'is_key_player', 
+            'photo_url', 'injury_status', 'injury_status_display', 'injury_notes'
+        ]
+
+class TeamIntelSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TeamIntel
+        fields = [
+            'id', 'coach', 'formation', 'fifa_ranking', 'recent_form', 
+            'tactical_style', 'strengths', 'weaknesses', 'key_injuries_summary', 
+            'media_sentiment', 'media_sources', 'press_summary', 'ai_analysis', 'last_updated'
+        ]
 
 class TeamSerializer(serializers.ModelSerializer):
+    group_name = serializers.CharField(source='group.name', read_only=True)
+    intel = TeamIntelSerializer(read_only=True)
+
     class Meta:
         model = Team
-        fields = ['id', 'name', 'strength', 'flag_url']
+        fields = ['id', 'name', 'strength', 'flag_url', 'group', 'group_name', 'intel']
+
+class TeamDetailSerializer(serializers.ModelSerializer):
+    group_name = serializers.CharField(source='group.name', read_only=True)
+    players = PlayerSerializer(many=True, read_only=True)
+    intel = TeamIntelSerializer(read_only=True)
+
+    class Meta:
+        model = Team
+        fields = ['id', 'name', 'strength', 'flag_url', 'group', 'group_name', 'intel', 'players']
 
 class GroupSerializer(serializers.ModelSerializer):
     # Isso aqui é a mágica: ele já vai embutir os times dentro de cada grupo no JSON!
