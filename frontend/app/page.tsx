@@ -20,7 +20,7 @@ const features = [
   },
   {
     icon: Shield,
-    stat: "IA",
+    stat: "DOSSIÊS",
     title: "Análise Tática",
     accent: "#00B140",
     description:

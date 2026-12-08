@@ -5,7 +5,7 @@ import Link from "next/link";
 import {
   ArrowLeft,
   RefreshCw,
-  Sparkles,
+  ClipboardList,
   Check,
   X,
   Newspaper,
@@ -65,7 +65,7 @@ export default function SelecaoDetailPage({
       const updated = await refreshTeamIntel(teamId);
       setTeam(updated);
     } catch {
-      alert("Erro ao regenerar inteligência com IA. Tente novamente.");
+      alert("Erro ao atualizar panorama tático. Tente novamente.");
     } finally {
       setRefreshing(false);
     }
@@ -166,7 +166,7 @@ export default function SelecaoDetailPage({
             </div>
           </div>
 
-          {/* Botão de Regeneração IA */}
+          {/* Botão de Atualização do Motor Tático */}
           <div className="flex flex-col items-start lg:items-end gap-1.5">
             <button
               onClick={handleRefreshIntel}
@@ -179,8 +179,8 @@ export default function SelecaoDetailPage({
               />
               <span>
                 {refreshing
-                  ? "Processando análise..."
-                  : "Atualizar Análise com IA"}
+                  ? "Sincronizando panorama tático..."
+                  : "Atualizar Panorama"}
               </span>
             </button>
             <span className="text-[11px] text-slate-400 tabular-nums">
@@ -193,27 +193,27 @@ export default function SelecaoDetailPage({
         </div>
       </section>
 
-      {/* Grid de Conteúdo Tático e Mídia + IA */}
+      {/* Grid de Conteúdo Tático e Mídia */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Coluna 1 e 2: Síntese de IA e Prós/Contras */}
+        {/* Coluna 1 e 2: Síntese Tática e Prós/Contras */}
         <div className="lg:col-span-2 space-y-6">
-          {/* Card Síntese de Inteligência Artificial */}
+          {/* Card Síntese Tática */}
           <section className="bg-[#0C1B54] border border-white/15 rounded-xl p-6">
             <div className="flex items-center justify-between gap-3 mb-4 pb-3 border-b border-white/10">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-[#9CE600]" />
+                <ClipboardList className="w-4 h-4 text-[#9CE600]" />
                 <h2 className="font-display text-base uppercase text-white">
                   Panorama Tático
                 </h2>
               </div>
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#00AEEF] bg-[#06113C] border border-white/15 px-2.5 py-0.5 rounded">
-                WorldCup Intel 26
+                Motor Tático 26
               </span>
             </div>
 
             <div className="text-slate-200 text-sm leading-relaxed whitespace-pre-line bg-[#06113C] p-4 rounded-lg border border-white/10">
               {intel?.ai_analysis ||
-                "Análise em processamento pelo motor de IA."}
+                "Síntese tática em atualização pelo motor de dados."}
             </div>
 
             <div className="mt-4 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs">
